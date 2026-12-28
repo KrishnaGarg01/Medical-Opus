@@ -1,52 +1,93 @@
 
 import { useState } from "react";
 
+import type { AssessmentSnapshot } from "@/contracts/assessment";
+
 import { EncounterWorkspace } from "@/features/encounter/EncounterWorkspace";
 
 import { notScreened } from "@/fixtures/notScreened";
 import { inProgress } from "@/fixtures/inProgress";
 import { dangerSign } from "@/fixtures/dangerSign";
 
-import type { AssessmentSnapshot } from "@/contracts/assessment";
+import {
+  screeningIncomplete,
+  screeningUndetermined,
+  screeningOutsidePopulation,
+  screeningPopulationUndetermined,
+  screeningNoRuleSet,
+  screeningDoctorResumed,
+} from "@/fixtures/screeningVariants";
 
-const scenarios = {
-  notScreened: {
+interface DevelopmentScenario {
+  id: string;
+  label: string;
+  snapshot: AssessmentSnapshot;
+}
+
+const scenarios: DevelopmentScenario[] = [
+  {
+    id: "not-screened",
     label: "Not screened",
     snapshot: notScreened,
   },
-  inProgress: {
+  {
+    id: "in-progress",
     label: "Interview in progress",
     snapshot: inProgress,
   },
-  dangerSign: {
+  {
+    id: "danger-sign",
     label: "Danger sign identified",
     snapshot: dangerSign,
   },
-} satisfies Record<
-  string,
   {
-    label: string;
-    snapshot: AssessmentSnapshot;
-  }
->;
-
-type ScenarioId = keyof typeof scenarios;
-
-const scenarioIds = Object.keys(scenarios) as ScenarioId[];
+    id: "screening-incomplete",
+    label: "Screening incomplete",
+    snapshot: screeningIncomplete,
+  },
+  {
+    id: "screening-undetermined",
+    label: "Screening outcome undetermined",
+    snapshot: screeningUndetermined,
+  },
+  {
+    id: "outside-population",
+    label: "Outside screening population",
+    snapshot: screeningOutsidePopulation,
+  },
+  {
+    id: "population-undetermined",
+    label: "Screening population undetermined",
+    snapshot: screeningPopulationUndetermined,
+  },
+  {
+    id: "no-rule-set",
+    label: "No screening rule set available",
+    snapshot: screeningNoRuleSet,
+  },
+  {
+    id: "doctor-resumed",
+    label: "Doctor resumed assessment",
+    snapshot: screeningDoctorResumed,
+  },
+];
 
 function App() {
-  const [activeScenario, setActiveScenario] =
-    useState<ScenarioId>("notScreened");
+  const [scenarioId, setScenarioId] =
+    useState("not-screened");
 
-  const snapshot = scenarios[activeScenario].snapshot;
+  const activeScenario =
+    scenarios.find(
+      (scenario) => scenario.id === scenarioId,
+    ) ?? scenarios[0]!;
 
   return (
-    <div className="flex min-h-dvh flex-col">
-      {/* Prototype-only fixture controls */}
+    <div className="min-h-screen bg-clinical-sheet">
+      {/* Development-only scenario controls */}
 
       <section
         aria-label="Development scenario controls"
-        className="flex flex-wrap items-center gap-x-5 gap-y-3 border-b border-clinical-rule bg-clinical-sunken px-5 py-3"
+        className="flex flex-wrap items-center justify-between gap-4 border-b border-clinical-rule bg-clinical-sunken px-5 py-3"
       >
         <div>
           <p className="text-xs font-semibold uppercase tracking-wider">
@@ -58,49 +99,54 @@ function App() {
           </p>
         </div>
 
-        <div
-          role="group"
-          aria-label="Select assessment scenario"
-          className="flex flex-wrap gap-2"
-        >
-          {scenarioIds.map((scenarioId) => {
-            const isActive =
-              activeScenario === scenarioId;
+        <div className="flex min-w-0 flex-wrap items-center gap-3">
+          <label
+            htmlFor="development-scenario"
+            className="text-sm font-medium"
+          >
+            Test scenario
+          </label>
 
-            return (
-              <button
-                key={scenarioId}
-                type="button"
-                aria-pressed={isActive}
-                onClick={() =>
-                  setActiveScenario(scenarioId)
-                }
-                className={
-                  isActive
-                    ? "min-h-10 rounded-sm border border-clinical-action bg-clinical-action px-3 py-2 text-xs font-medium text-white"
-                    : "min-h-10 rounded-sm border border-clinical-control bg-clinical-paper px-3 py-2 text-xs font-medium text-clinical-ink hover:bg-clinical-selected"
-                }
-              >
-                {scenarios[scenarioId].label}
-              </button>
-            );
-          })}
+          <select
+            id="development-scenario"
+            value={activeScenario.id}
+            onChange={(event) =>
+              setScenarioId(event.target.value)
+            }
+            className="min-h-11 w-full max-w-full rounded-sm border border-clinical-control bg-clinical-paper px-3 py-2 text-sm font-medium text-clinical-ink sm:w-80"
+          >
+            <optgroup label="Core assessment scenarios">
+              {scenarios.slice(0, 3).map((scenario) => (
+                <option
+                  key={scenario.id}
+                  value={scenario.id}
+                >
+                  {scenario.label}
+                </option>
+              ))}
+            </optgroup>
+
+            <optgroup label="Screening safety scenarios">
+              {scenarios.slice(3).map((scenario) => (
+                <option
+                  key={scenario.id}
+                  value={scenario.id}
+                >
+                  {scenario.label}
+                </option>
+              ))}
+            </optgroup>
+          </select>
         </div>
 
-        <span
-          aria-live="polite"
-          className="ml-auto text-xs text-clinical-ink-secondary"
-        >
-          Active scenario:{" "}
-          {scenarios[activeScenario].label}
-        </span>
+        <p className="text-xs text-clinical-ink-secondary">
+          {scenarios.length} synthetic scenarios available
+        </p>
       </section>
 
-      {/* Assessment workspace */}
-
       <EncounterWorkspace
-        key={activeScenario}
-        snapshot={snapshot}
+        key={activeScenario.id}
+        snapshot={activeScenario.snapshot}
       />
     </div>
   );

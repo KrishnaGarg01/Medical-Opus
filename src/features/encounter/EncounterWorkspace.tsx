@@ -1,6 +1,7 @@
 
 import type { ReactNode } from "react";
 import { PatientHeader } from "./PatientHeader";
+import { DangerSignStrip } from "@/features/danger-signs/DangerSignStrip";
 import type { AssessmentSnapshot } from "@/contracts/assessment";
 
 interface EncounterWorkspaceProps {
@@ -58,27 +59,11 @@ export function EncounterWorkspace({
   provenance,
   screening,
   differentialGate,
+  interview,
   revision,
   encounterId,
 } = snapshot;
 
-  const dangerPresent =
-    screening.applicability === "applied" &&
-    screening.outcome === "danger_sign_present";
-
-  const presentSigns =
-    screening.applicability === "applied"
-      ? screening.signs.filter(
-          (sign) => sign.state === "present",
-        )
-      : [];
-
-  const screeningTitle =
-    screening.applicability === "not_applied"
-      ? "Danger-sign screening not performed"
-      : dangerPresent
-        ? "Danger sign identified"
-        : "Danger-sign screening";
 
   return (
     <div className="flex min-h-dvh flex-col bg-clinical-sheet text-clinical-ink">
@@ -124,51 +109,13 @@ export function EncounterWorkspace({
   encounterId={encounterId}
 />
 
-      {/* Temporary safety band */}
+      {/* Danger-sign screening */}
 
-      <section
-        aria-labelledby="screening-heading"
-        className={
-          dangerPresent
-            ? "border-b border-clinical-alarm-deep bg-clinical-alarm px-5 py-4 text-white"
-            : "border-b border-clinical-rule bg-clinical-sunken px-5 py-4"
-        }
-      >
-        <h2
-          id="screening-heading"
-          className="font-semibold"
-        >
-          {screeningTitle}
-        </h2>
-
-        <p className="mt-1 text-sm">
-          {screening.message}
-        </p>
-
-        {dangerPresent && (
-          <ul className="mt-2 list-disc space-y-1 pl-5">
-            {presentSigns.map((sign) => (
-              <li key={sign.findingId}>
-                {sign.label}
-              </li>
-            ))}
-          </ul>
-        )}
-
-        {screening.applicability === "applied" &&
-          screening.outcome === "none_identified" && (
-            <p className="mt-1 text-sm">
-              This does not exclude other danger signs
-              or emergencies.
-            </p>
-          )}
-
-        {differentialGate.state === "paused" && (
-          <p className="mt-2 text-sm font-semibold">
-            {differentialGate.message}
-          </p>
-        )}
-      </section>
+<DangerSignStrip
+  screening={screening}
+  differentialGate={differentialGate}
+  interview={interview}
+/>
 
       {/* Three-column encounter workspace */}
 
