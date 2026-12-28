@@ -26,6 +26,15 @@ import {
   interviewBlockedDifferential,
 } from "@/fixtures/interviewVariants";
 
+import {
+  differentialNeedsInformation,
+  differentialMixedEvidence,
+  differentialEvidenceOverflow,
+  differentialMissingSources,
+  differentialBlockedResults,
+  differentialOutsideScopeResults,
+} from "@/fixtures/differentialVariants";
+
 interface DevelopmentScenario {
   id: string;
   label: string;
@@ -120,6 +129,41 @@ const scenarioGroups: ScenarioGroup[] = [
         id: "interview-blocked",
         label: "Blocked differential question (defensive test)",
         snapshot: interviewBlockedDifferential,
+      },
+    ],
+  },
+  {
+    label: "Differential assessment scenarios",
+    scenarios: [
+      {
+        id: "differential-needs-information",
+        label: "Needs information",
+        snapshot: differentialNeedsInformation,
+      },
+      {
+        id: "differential-mixed-evidence",
+        label: "Mixed evidence",
+        snapshot: differentialMixedEvidence,
+      },
+      {
+        id: "differential-evidence-overflow",
+        label: "Evidence overflow",
+        snapshot: differentialEvidenceOverflow,
+      },
+      {
+        id: "differential-missing-sources",
+        label: "Missing source references",
+        snapshot: differentialMissingSources,
+      },
+      {
+        id: "differential-blocked-results",
+        label: "Blocked assessment results (defensive test)",
+        snapshot: differentialBlockedResults,
+      },
+      {
+        id: "differential-outside-scope",
+        label: "Outside-scope results (defensive test)",
+        snapshot: differentialOutsideScopeResults,
       },
     ],
   },

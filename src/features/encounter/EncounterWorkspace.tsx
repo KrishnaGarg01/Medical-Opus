@@ -1,5 +1,6 @@
 
 import type { ReactNode } from "react";
+import { DifferentialList } from "@/features/differential/DifferentialList";
 import { CaseRecord } from "@/features/case-record/CaseRecord";
 import { PatientHeader } from "./PatientHeader";
 import { NextQuestion } from "@/features/interview/NextQuestion";
@@ -40,17 +41,6 @@ function WorkspaceColumn({
   );
 }
 
-function ComponentPlaceholder({
-  children,
-}: {
-  children: ReactNode;
-}) {
-  return (
-    <p className="text-sm leading-relaxed text-clinical-ink-muted">
-      {children}
-    </p>
-  );
-}
 
 export function EncounterWorkspace({
   snapshot,
@@ -146,11 +136,7 @@ export function EncounterWorkspace({
           id="clinical-assessment"
           title="Clinical assessment"
         >
-          <ComponentPlaceholder>
-            Conditions, supporting evidence,
-            contradicting evidence and missing
-            information will appear here.
-          </ComponentPlaceholder>
+          <DifferentialList snapshot={snapshot} />
 
           <p className="mt-6 border-t border-clinical-rule pt-4 text-xs text-clinical-ink-secondary">
             {snapshot.otherCausesNotice}
