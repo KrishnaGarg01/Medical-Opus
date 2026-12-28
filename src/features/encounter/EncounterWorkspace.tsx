@@ -1,5 +1,6 @@
 
 import type { ReactNode } from "react";
+import { PatientHeader } from "./PatientHeader";
 import type { AssessmentSnapshot } from "@/contracts/assessment";
 
 interface EncounterWorkspaceProps {
@@ -52,13 +53,14 @@ export function EncounterWorkspace({
   snapshot,
 }: EncounterWorkspaceProps) {
   const {
-    patient,
-    provenance,
-    screening,
-    differentialGate,
-    revision,
-    encounterId,
-  } = snapshot;
+  patient,
+  vitals,
+  provenance,
+  screening,
+  differentialGate,
+  revision,
+  encounterId,
+} = snapshot;
 
   const dangerPresent =
     screening.applicability === "applied" &&
@@ -114,57 +116,13 @@ export function EncounterWorkspace({
         </span>
       </div>
 
-      {/* Temporary patient context */}
+      {/* Patient context and vital signs */}
 
-      <section
-        aria-labelledby="patient-context-heading"
-        className="border-b border-clinical-rule bg-clinical-paper px-5 py-4"
-      >
-        <h2
-          id="patient-context-heading"
-          className="mb-3 text-xs font-medium uppercase tracking-wider text-clinical-ink-muted"
-        >
-          Patient context
-        </h2>
-
-        <dl className="flex flex-wrap gap-x-10 gap-y-3">
-          <div>
-            <dt className="text-xs text-clinical-ink-muted">
-              Patient reference
-            </dt>
-            <dd className="font-semibold">
-              {patient.patientRef}
-            </dd>
-          </div>
-
-          <div>
-            <dt className="text-xs text-clinical-ink-muted">
-              Age
-            </dt>
-            <dd className="clinical-numeric font-medium">
-              {patient.ageYears} years
-            </dd>
-          </div>
-
-          <div>
-            <dt className="text-xs text-clinical-ink-muted">
-              Sex
-            </dt>
-            <dd className="font-medium">
-              {patient.sex.replaceAll("_", " ")}
-            </dd>
-          </div>
-
-          <div>
-            <dt className="text-xs text-clinical-ink-muted">
-              Encounter
-            </dt>
-            <dd className="font-medium">
-              {encounterId}
-            </dd>
-          </div>
-        </dl>
-      </section>
+<PatientHeader
+  patient={patient}
+  vitals={vitals}
+  encounterId={encounterId}
+/>
 
       {/* Temporary safety band */}
 
