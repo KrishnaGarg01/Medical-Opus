@@ -18,59 +18,116 @@ import {
   screeningDoctorResumed,
 } from "@/fixtures/screeningVariants";
 
+import {
+  interviewNumericQuestion,
+  interviewPaused,
+  interviewCompleted,
+  interviewUnavailable,
+  interviewBlockedDifferential,
+} from "@/fixtures/interviewVariants";
+
 interface DevelopmentScenario {
   id: string;
   label: string;
   snapshot: AssessmentSnapshot;
 }
 
-const scenarios: DevelopmentScenario[] = [
+interface ScenarioGroup {
+  label: string;
+  scenarios: DevelopmentScenario[];
+}
+
+const scenarioGroups: ScenarioGroup[] = [
   {
-    id: "not-screened",
-    label: "Not screened",
-    snapshot: notScreened,
+    label: "Core assessment scenarios",
+    scenarios: [
+      {
+        id: "not-screened",
+        label: "Not screened",
+        snapshot: notScreened,
+      },
+      {
+        id: "in-progress",
+        label: "Interview in progress",
+        snapshot: inProgress,
+      },
+      {
+        id: "danger-sign",
+        label: "Danger sign identified",
+        snapshot: dangerSign,
+      },
+    ],
   },
   {
-    id: "in-progress",
-    label: "Interview in progress",
-    snapshot: inProgress,
+    label: "Screening safety scenarios",
+    scenarios: [
+      {
+        id: "screening-incomplete",
+        label: "Screening incomplete",
+        snapshot: screeningIncomplete,
+      },
+      {
+        id: "screening-undetermined",
+        label: "Screening outcome undetermined",
+        snapshot: screeningUndetermined,
+      },
+      {
+        id: "outside-population",
+        label: "Outside screening population",
+        snapshot: screeningOutsidePopulation,
+      },
+      {
+        id: "population-undetermined",
+        label: "Screening population undetermined",
+        snapshot: screeningPopulationUndetermined,
+      },
+      {
+        id: "no-rule-set",
+        label: "No screening rule set available",
+        snapshot: screeningNoRuleSet,
+      },
+      {
+        id: "doctor-resumed",
+        label: "Doctor resumed assessment",
+        snapshot: screeningDoctorResumed,
+      },
+    ],
   },
   {
-    id: "danger-sign",
-    label: "Danger sign identified",
-    snapshot: dangerSign,
-  },
-  {
-    id: "screening-incomplete",
-    label: "Screening incomplete",
-    snapshot: screeningIncomplete,
-  },
-  {
-    id: "screening-undetermined",
-    label: "Screening outcome undetermined",
-    snapshot: screeningUndetermined,
-  },
-  {
-    id: "outside-population",
-    label: "Outside screening population",
-    snapshot: screeningOutsidePopulation,
-  },
-  {
-    id: "population-undetermined",
-    label: "Screening population undetermined",
-    snapshot: screeningPopulationUndetermined,
-  },
-  {
-    id: "no-rule-set",
-    label: "No screening rule set available",
-    snapshot: screeningNoRuleSet,
-  },
-  {
-    id: "doctor-resumed",
-    label: "Doctor resumed assessment",
-    snapshot: screeningDoctorResumed,
+    label: "Interview interaction scenarios",
+    scenarios: [
+      {
+        id: "interview-numeric",
+        label: "Numeric question",
+        snapshot: interviewNumericQuestion,
+      },
+      {
+        id: "interview-paused",
+        label: "Interview paused",
+        snapshot: interviewPaused,
+      },
+      {
+        id: "interview-completed",
+        label: "No further questions",
+        snapshot: interviewCompleted,
+      },
+      {
+        id: "interview-unavailable",
+        label: "Interview unavailable",
+        snapshot: interviewUnavailable,
+      },
+      {
+        id: "interview-blocked",
+        label: "Blocked differential question (defensive test)",
+        snapshot: interviewBlockedDifferential,
+      },
+    ],
   },
 ];
+
+const scenarios = scenarioGroups.flatMap(
+  (group) => group.scenarios,
+);
 
 function App() {
   const [scenarioId, setScenarioId] =
@@ -115,27 +172,21 @@ function App() {
             }
             className="min-h-11 w-full max-w-full rounded-sm border border-clinical-control bg-clinical-paper px-3 py-2 text-sm font-medium text-clinical-ink sm:w-80"
           >
-            <optgroup label="Core assessment scenarios">
-              {scenarios.slice(0, 3).map((scenario) => (
-                <option
-                  key={scenario.id}
-                  value={scenario.id}
-                >
-                  {scenario.label}
-                </option>
-              ))}
-            </optgroup>
-
-            <optgroup label="Screening safety scenarios">
-              {scenarios.slice(3).map((scenario) => (
-                <option
-                  key={scenario.id}
-                  value={scenario.id}
-                >
-                  {scenario.label}
-                </option>
-              ))}
-            </optgroup>
+            {scenarioGroups.map((group) => (
+              <optgroup
+                key={group.label}
+                label={group.label}
+              >
+                {group.scenarios.map((scenario) => (
+                  <option
+                    key={scenario.id}
+                    value={scenario.id}
+                  >
+                    {scenario.label}
+                  </option>
+                ))}
+              </optgroup>
+            ))}
           </select>
         </div>
 

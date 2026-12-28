@@ -2,6 +2,7 @@
 import type { ReactNode } from "react";
 import { CaseRecord } from "@/features/case-record/CaseRecord";
 import { PatientHeader } from "./PatientHeader";
+import { NextQuestion } from "@/features/interview/NextQuestion";
 import { DangerSignStrip } from "@/features/danger-signs/DangerSignStrip";
 import type { AssessmentSnapshot } from "@/contracts/assessment";
 
@@ -138,10 +139,7 @@ export function EncounterWorkspace({
           id="current-question"
           title="Current question"
         >
-          <ComponentPlaceholder>
-            The adaptive clinical interview will be
-            implemented here.
-          </ComponentPlaceholder>
+          <NextQuestion snapshot={snapshot} />
         </WorkspaceColumn>
 
         <WorkspaceColumn
