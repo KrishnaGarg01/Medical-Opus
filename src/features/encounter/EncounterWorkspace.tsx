@@ -1,5 +1,6 @@
 
 import type { ReactNode } from "react";
+import { CaseRecord } from "@/features/case-record/CaseRecord";
 import { PatientHeader } from "./PatientHeader";
 import { DangerSignStrip } from "@/features/danger-signs/DangerSignStrip";
 import type { AssessmentSnapshot } from "@/contracts/assessment";
@@ -130,10 +131,7 @@ export function EncounterWorkspace({
           id="case-record"
           title="Case record"
         >
-          <ComponentPlaceholder>
-            Recorded clinical findings and observations
-            will appear here.
-          </ComponentPlaceholder>
+          <CaseRecord snapshot={snapshot} />
         </WorkspaceColumn>
 
         <WorkspaceColumn
