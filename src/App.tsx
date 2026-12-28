@@ -1,71 +1,108 @@
 
-import {
-  FindingStateMark,
-  type ClinicalMarkState,
-} from "@/components/clinical/FindingStateMark";
+import { useState } from "react";
 
-const states: ClinicalMarkState[] = [
-  "present",
-  "absent",
-  "unknown",
-  "not_assessed",
-  "not_applicable",
-  "measured",
-];
+import { EncounterWorkspace } from "@/features/encounter/EncounterWorkspace";
+
+import { notScreened } from "@/fixtures/notScreened";
+import { inProgress } from "@/fixtures/inProgress";
+import { dangerSign } from "@/fixtures/dangerSign";
+
+import type { AssessmentSnapshot } from "@/contracts/assessment";
+
+const scenarios = {
+  notScreened: {
+    label: "Not screened",
+    snapshot: notScreened,
+  },
+  inProgress: {
+    label: "Interview in progress",
+    snapshot: inProgress,
+  },
+  dangerSign: {
+    label: "Danger sign identified",
+    snapshot: dangerSign,
+  },
+} satisfies Record<
+  string,
+  {
+    label: string;
+    snapshot: AssessmentSnapshot;
+  }
+>;
+
+type ScenarioId = keyof typeof scenarios;
+
+const scenarioIds = Object.keys(scenarios) as ScenarioId[];
 
 function App() {
+  const [activeScenario, setActiveScenario] =
+    useState<ScenarioId>("notScreened");
+
+  const snapshot = scenarios[activeScenario].snapshot;
+
   return (
-    <main className="mx-auto max-w-4xl px-6 py-10">
-      <header className="mb-8 border-b border-clinical-rule pb-6">
-        <p className="mb-2 text-xs font-medium uppercase tracking-widest text-clinical-ink-muted">
-          Medical Opus / Design system
-        </p>
+    <div className="flex min-h-dvh flex-col">
+      {/* Prototype-only fixture controls */}
 
-        <h1 className="text-3xl font-semibold">
-          Clinical state markers
-        </h1>
+      <section
+        aria-label="Development scenario controls"
+        className="flex flex-wrap items-center gap-x-5 gap-y-3 border-b border-clinical-rule bg-clinical-sunken px-5 py-3"
+      >
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wider">
+            Development controls
+          </p>
 
-        <p className="mt-3 clinical-note">
-          A consistent visual vocabulary for recorded clinical
-          findings, measurements and missing information.
-        </p>
-
-        <p className="mt-4 text-xs text-clinical-ink-secondary">
-          Development preview — synthetic data only.
-          Not for clinical use.
-        </p>
-      </header>
-
-      <section className="border border-clinical-rule bg-clinical-paper">
-        <div className="border-b border-clinical-rule px-5 py-4">
-          <h2 className="text-base font-semibold">
-            Finding states
-          </h2>
+          <p className="text-xs text-clinical-ink-secondary">
+            Synthetic assessment scenarios
+          </p>
         </div>
 
-        {states.map((state) => (
-          <div
-            key={state}
-            className="grid grid-cols-2 items-center gap-4 border-b border-clinical-rule px-5 py-4 last:border-b-0 sm:grid-cols-4"
-          >
-            <FindingStateMark state={state} />
+        <div
+          role="group"
+          aria-label="Select assessment scenario"
+          className="flex flex-wrap gap-2"
+        >
+          {scenarioIds.map((scenarioId) => {
+            const isActive =
+              activeScenario === scenarioId;
 
-            <FindingStateMark state={state} size="sm" />
+            return (
+              <button
+                key={scenarioId}
+                type="button"
+                aria-pressed={isActive}
+                onClick={() =>
+                  setActiveScenario(scenarioId)
+                }
+                className={
+                  isActive
+                    ? "min-h-10 rounded-sm border border-clinical-action bg-clinical-action px-3 py-2 text-xs font-medium text-white"
+                    : "min-h-10 rounded-sm border border-clinical-control bg-clinical-paper px-3 py-2 text-xs font-medium text-clinical-ink hover:bg-clinical-selected"
+                }
+              >
+                {scenarios[scenarioId].label}
+              </button>
+            );
+          })}
+        </div>
 
-            <FindingStateMark state={state} size="lg" />
-
-            <FindingStateMark
-              state={state}
-              showLabel={false}
-            />
-          </div>
-        ))}
+        <span
+          aria-live="polite"
+          className="ml-auto text-xs text-clinical-ink-secondary"
+        >
+          Active scenario:{" "}
+          {scenarios[activeScenario].label}
+        </span>
       </section>
 
-      <footer className="mt-6 text-xs text-clinical-ink-muted">
-        Assessment contract v1.3 · Component preview
-      </footer>
-    </main>
+      {/* Assessment workspace */}
+
+      <EncounterWorkspace
+        key={activeScenario}
+        snapshot={snapshot}
+      />
+    </div>
   );
 }
 
