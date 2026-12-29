@@ -19,7 +19,9 @@ class PackTests(unittest.TestCase):
                          effect="supporting", explanation="Software fixture only")
         self.pack.update(
             conditionId="test-only", label="Test only", applicability=scope,
-            findings=[dict(findingId="test-input", label="Test input")],
+            findings=[dict(findingId="test-input", label="Test input", category="symptom",
+                           explanation="Test", references=[dict(sourceId="test-source", locator="test")])],
+            notes=[],
             questions=[dict(questionId="test-question", findingId="test-input",
                             purpose="differential", prompt="Test?", rationale="Test", skippable=True)],
             sources=[dict(sourceId="test-source", title="Software fixture only", publisher="test",
@@ -38,11 +40,38 @@ class PackTests(unittest.TestCase):
         for p in packs:
             self.assertEqual(p.reviewStatus, "draft")
             self.assertIsNone(p.applicability)
-            self.assertFalse(p.rules or p.questions or p.findings or p.sources or p.validation.reports)
+            self.assertIsNone(p.approval)
+            self.assertFalse(p.rules or p.validation.reports)
+            if p.conditionId != "dengue":
+                self.assertFalse(p.questions or p.findings or p.sources or p.notes)
+
+    def test_dengue_evidence_and_questions(self):
+        pack = load_release().packs[0]
+        self.assertEqual(pack.packVersion, "0.2.0")
+        self.assertEqual({s.sourceId: s.url.host for s in pack.sources}, {
+            "india": "ncvbdc.mohfw.gov.in", "who": "www.who.int",
+            "cdc": "www.cdc.gov", "arboviruses": "www.who.int"})
+        refs = [ref for f in pack.findings for ref in f.references] + pack.notes
+        self.assertEqual({r.sourceId for r in refs}, {s.sourceId for s in pack.sources})
+        self.assertTrue(all(r.locator.strip() for r in refs))
+        categories = {f.findingId: f.category for f in pack.findings}
+        self.assertCountEqual(categories.keys(), [q.findingId for q in pack.questions])
+        for key in ("fever", "headache", "eye-pain", "muscle", "joint", "rash", "nausea", "vomiting"):
+            self.assertEqual(categories["dengue-" + key], "symptom")
+        self.assertEqual(categories["dengue-travel"], "history")
+        self.assertEqual(categories["dengue-persistent-vomiting"], "warning_sign")
+        for q in pack.questions:
+            if categories[q.findingId] == "warning_sign":
+                self.assertEqual(q.purpose, "danger_sign")
+                self.assertFalse(q.skippable)
 
     def test_schema(self):
         for obj, key, value in [
-            (self.data, "schemaVersion", "2"), (self.pack, "packVersion", "latest"),
+            (self.data, "schemaVersion", "3"), (self.pack, "packVersion", "latest"),
+            (self.pack["findings"][0], "references", []),
+            (self.pack["findings"][0]["references"][0], "sourceId", "missing"),
+            (self.pack["findings"][0]["references"][0], "locator", " "),
+            (self.pack["findings"][0], "category", "warning_sign"),
             (self.rule, "enabled", True), (self.rule, "sourceIds", []),
             (self.rule, "sourceIds", ["missing"]), (self.rule, "allOf", []),
             (self.rule["allOf"][0], "state", "unknown"),

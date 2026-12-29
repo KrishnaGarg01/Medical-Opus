@@ -32,6 +32,17 @@ def create_app(db_path=None):
         return [{"conditionId": p.conditionId, "label": p.label,
                  "reviewStatus": p.reviewStatus, "implementationStatus": "planned"}
                 for p in CLINICAL_RELEASE.packs]
+    @app.get("/api/clinical-knowledge")
+    def clinical_knowledge():
+        # Only authoring metadata is public. Review status never enables assessment.
+        return {
+            **CLINICAL_RELEASE.model_dump(mode="json", exclude={"packs": {"__all__": {
+                "rules", "validation", "approval", "applicability",
+            }}}),
+            "assessmentEnabled": False,
+            "findingStates": ["present", "absent", "unknown", "not_assessed"],
+        }
+
     @app.get("/api/encounters")
     def encounters():
         return repo.list()

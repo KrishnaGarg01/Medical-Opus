@@ -1,12 +1,12 @@
 {
-  "schemaVersion": "1",
+  "schemaVersion": "2",
   "moduleId": "adult-acute-febrile-illness",
-  "knowledgeReleaseId": "adult-fever-0.1.0",
+  "knowledgeReleaseId": "adult-fever-0.2.0",
   "packs": [
     {
       "conditionId": "dengue",
       "label": "Dengue",
-      "packVersion": "0.1.0",
+      "packVersion": "0.2.0",
       "reviewStatus": "draft",
       "approval": null,
       "validation": {
@@ -18,10 +18,425 @@
         "reports": {}
       },
       "applicability": null,
-      "findings": [],
-      "questions": [],
-      "sources": [],
-      "rules": []
+      "findings": [
+        {
+          "findingId": "dengue-travel",
+          "label": "Travel to an endemic area",
+          "category": "history",
+          "explanation": "Travel history provides geographic context for possible exposure.",
+          "references": [
+            {
+              "sourceId": "india",
+              "locator": "Printed p. 18, Table 3, History"
+            },
+            {
+              "sourceId": "cdc",
+              "locator": "WHO 2009 dengue classification"
+            }
+          ]
+        },
+        {
+          "findingId": "dengue-local",
+          "label": "Family or neighbourhood cases",
+          "category": "history",
+          "explanation": "The history includes reported dengue cases in the family or local community.",
+          "references": [
+            {
+              "sourceId": "india",
+              "locator": "Printed p. 18, Table 3, History"
+            }
+          ]
+        },
+        {
+          "findingId": "dengue-fever",
+          "label": "Fever",
+          "category": "symptom",
+          "explanation": "Fever is a reported feature. This question captures occurrence only.",
+          "references": [
+            {
+              "sourceId": "india",
+              "locator": "Printed p. 18, Figure 7, Clinical symptoms"
+            },
+            {
+              "sourceId": "who",
+              "locator": "Symptoms"
+            }
+          ]
+        },
+        {
+          "findingId": "dengue-headache",
+          "label": "Headache",
+          "category": "symptom",
+          "explanation": "Headache is described among the symptoms and can be severe.",
+          "references": [
+            {
+              "sourceId": "india",
+              "locator": "Printed p. 18, Figure 7, Clinical symptoms"
+            },
+            {
+              "sourceId": "who",
+              "locator": "Symptoms"
+            }
+          ]
+        },
+        {
+          "findingId": "dengue-eye-pain",
+          "label": "Pain behind the eyes",
+          "category": "symptom",
+          "explanation": "The location distinguishes retro-orbital pain from a general headache.",
+          "references": [
+            {
+              "sourceId": "india",
+              "locator": "Printed p. 18, Figure 7, Clinical symptoms"
+            },
+            {
+              "sourceId": "who",
+              "locator": "Symptoms"
+            }
+          ]
+        },
+        {
+          "findingId": "dengue-muscle",
+          "label": "Muscle pain",
+          "category": "symptom",
+          "explanation": "Muscle aches are described separately from joint pain.",
+          "references": [
+            {
+              "sourceId": "india",
+              "locator": "Printed p. 18, Figure 7, Clinical symptoms"
+            },
+            {
+              "sourceId": "who",
+              "locator": "Symptoms"
+            }
+          ]
+        },
+        {
+          "findingId": "dengue-joint",
+          "label": "Joint pain",
+          "category": "symptom",
+          "explanation": "Joint pain is a reported musculoskeletal symptom.",
+          "references": [
+            {
+              "sourceId": "india",
+              "locator": "Printed p. 18, Figure 7, Clinical symptoms"
+            },
+            {
+              "sourceId": "who",
+              "locator": "Symptoms"
+            }
+          ]
+        },
+        {
+          "findingId": "dengue-rash",
+          "label": "Rash",
+          "category": "symptom",
+          "explanation": "A skin eruption can accompany the febrile illness.",
+          "references": [
+            {
+              "sourceId": "india",
+              "locator": "Printed p. 18, Figure 7, Clinical symptoms"
+            },
+            {
+              "sourceId": "who",
+              "locator": "Symptoms"
+            },
+            {
+              "sourceId": "cdc",
+              "locator": "Clinical presentation, Febrile phase"
+            }
+          ]
+        },
+        {
+          "findingId": "dengue-nausea",
+          "label": "Nausea",
+          "category": "symptom",
+          "explanation": "Nausea is listed separately from actual vomiting.",
+          "references": [
+            {
+              "sourceId": "who",
+              "locator": "Symptoms"
+            },
+            {
+              "sourceId": "cdc",
+              "locator": "WHO 2009 dengue classification"
+            }
+          ]
+        },
+        {
+          "findingId": "dengue-vomiting",
+          "label": "Vomiting",
+          "category": "symptom",
+          "explanation": "This captures any vomiting without inferring persistence.",
+          "references": [
+            {
+              "sourceId": "who",
+              "locator": "Symptoms"
+            },
+            {
+              "sourceId": "cdc",
+              "locator": "WHO 2009 dengue classification"
+            }
+          ]
+        },
+        {
+          "findingId": "dengue-persistent-vomiting",
+          "label": "Persistent vomiting",
+          "category": "warning_sign",
+          "explanation": "Persistent vomiting is described separately as a warning sign.",
+          "references": [
+            {
+              "sourceId": "india",
+              "locator": "Chapter 7, section 7.2, Group A warning signs"
+            },
+            {
+              "sourceId": "who",
+              "locator": "Symptoms"
+            },
+            {
+              "sourceId": "cdc",
+              "locator": "WHO 2009 dengue classification"
+            }
+          ]
+        },
+        {
+          "findingId": "dengue-abdominal",
+          "label": "Severe abdominal pain",
+          "category": "warning_sign",
+          "explanation": "The Indian guidance specifically calls attention to severe abdominal pain.",
+          "references": [
+            {
+              "sourceId": "india",
+              "locator": "Chapter 7, section 7.2, Group A warning signs"
+            },
+            {
+              "sourceId": "who",
+              "locator": "Symptoms"
+            }
+          ]
+        },
+        {
+          "findingId": "dengue-bleeding",
+          "label": "Gum or nose bleeding",
+          "category": "warning_sign",
+          "explanation": "Bleeding from the gums or nose is included among warning observations.",
+          "references": [
+            {
+              "sourceId": "india",
+              "locator": "Chapter 7, section 7.2, Group A warning signs"
+            },
+            {
+              "sourceId": "who",
+              "locator": "Symptoms"
+            }
+          ]
+        },
+        {
+          "findingId": "dengue-breathing",
+          "label": "Difficulty breathing",
+          "category": "warning_sign",
+          "explanation": "Breathlessness appears among the warning symptoms in the Indian guideline.",
+          "references": [
+            {
+              "sourceId": "india",
+              "locator": "Chapter 7, section 7.2, Group A warning signs"
+            },
+            {
+              "sourceId": "india",
+              "locator": "Printed p. 18, Figure 7, Warning symptoms"
+            }
+          ]
+        },
+        {
+          "findingId": "dengue-restlessness",
+          "label": "Restlessness",
+          "category": "warning_sign",
+          "explanation": "Restlessness is among the warning signs in the classification summarized by CDC.",
+          "references": [
+            {
+              "sourceId": "cdc",
+              "locator": "WHO 2009 dengue classification"
+            },
+            {
+              "sourceId": "who",
+              "locator": "Symptoms"
+            }
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "questionId": "ask-dengue-travel",
+          "findingId": "dengue-travel",
+          "purpose": "differential",
+          "prompt": "Before this illness, did you visit an area where dengue is endemic?",
+          "rationale": "Travel history provides geographic context for possible exposure.",
+          "skippable": true
+        },
+        {
+          "questionId": "ask-dengue-local",
+          "findingId": "dengue-local",
+          "purpose": "differential",
+          "prompt": "Has anyone in your family or neighbourhood recently had dengue?",
+          "rationale": "The history includes reported dengue cases in the family or local community.",
+          "skippable": true
+        },
+        {
+          "questionId": "ask-dengue-fever",
+          "findingId": "dengue-fever",
+          "purpose": "differential",
+          "prompt": "Have you had a fever during this illness?",
+          "rationale": "Fever is a reported feature. This question captures occurrence only.",
+          "skippable": true
+        },
+        {
+          "questionId": "ask-dengue-headache",
+          "findingId": "dengue-headache",
+          "purpose": "differential",
+          "prompt": "Have you had a headache during this illness?",
+          "rationale": "Headache is described among the symptoms and can be severe.",
+          "skippable": true
+        },
+        {
+          "questionId": "ask-dengue-eye-pain",
+          "findingId": "dengue-eye-pain",
+          "purpose": "differential",
+          "prompt": "Have you felt pain behind your eyes during this illness?",
+          "rationale": "The location distinguishes retro-orbital pain from a general headache.",
+          "skippable": true
+        },
+        {
+          "questionId": "ask-dengue-muscle",
+          "findingId": "dengue-muscle",
+          "purpose": "differential",
+          "prompt": "Have your muscles ached during this illness?",
+          "rationale": "Muscle aches are described separately from joint pain.",
+          "skippable": true
+        },
+        {
+          "questionId": "ask-dengue-joint",
+          "findingId": "dengue-joint",
+          "purpose": "differential",
+          "prompt": "Have you had pain in your joints during this illness?",
+          "rationale": "Joint pain is a reported musculoskeletal symptom.",
+          "skippable": true
+        },
+        {
+          "questionId": "ask-dengue-rash",
+          "findingId": "dengue-rash",
+          "purpose": "differential",
+          "prompt": "Have you noticed a new rash during this illness?",
+          "rationale": "A skin eruption can accompany the febrile illness.",
+          "skippable": true
+        },
+        {
+          "questionId": "ask-dengue-nausea",
+          "findingId": "dengue-nausea",
+          "purpose": "differential",
+          "prompt": "Have you felt like you might vomit during this illness?",
+          "rationale": "Nausea is listed separately from actual vomiting.",
+          "skippable": true
+        },
+        {
+          "questionId": "ask-dengue-vomiting",
+          "findingId": "dengue-vomiting",
+          "purpose": "differential",
+          "prompt": "Have you vomited during this illness?",
+          "rationale": "This captures any vomiting without inferring persistence.",
+          "skippable": true
+        },
+        {
+          "questionId": "ask-dengue-persistent-vomiting",
+          "findingId": "dengue-persistent-vomiting",
+          "purpose": "danger_sign",
+          "prompt": "Has vomiting continued during this illness?",
+          "rationale": "Persistent vomiting is described separately as a warning sign.",
+          "skippable": false
+        },
+        {
+          "questionId": "ask-dengue-abdominal",
+          "findingId": "dengue-abdominal",
+          "purpose": "danger_sign",
+          "prompt": "Have you had severe pain in your abdomen during this illness?",
+          "rationale": "The Indian guidance specifically calls attention to severe abdominal pain.",
+          "skippable": false
+        },
+        {
+          "questionId": "ask-dengue-bleeding",
+          "findingId": "dengue-bleeding",
+          "purpose": "danger_sign",
+          "prompt": "Have your gums or nose bled during this illness?",
+          "rationale": "Bleeding from the gums or nose is included among warning observations.",
+          "skippable": false
+        },
+        {
+          "questionId": "ask-dengue-breathing",
+          "findingId": "dengue-breathing",
+          "purpose": "danger_sign",
+          "prompt": "Have you had difficulty breathing during this illness?",
+          "rationale": "Breathlessness appears among the warning symptoms in the Indian guideline.",
+          "skippable": false
+        },
+        {
+          "questionId": "ask-dengue-restlessness",
+          "findingId": "dengue-restlessness",
+          "purpose": "danger_sign",
+          "prompt": "Have you felt unusually restless during this illness?",
+          "rationale": "Restlessness is among the warning signs in the classification summarized by CDC.",
+          "skippable": false
+        }
+      ],
+      "sources": [
+        {
+          "sourceId": "india",
+          "title": "National Guidelines for Clinical Management of Dengue Fever",
+          "publisher": "NCVBDC India",
+          "edition": "2023",
+          "year": 2023,
+          "locator": "Printed p. 18, Table 3 and Figure 7. Chapter 7, sections 7.1 and 7.2",
+          "url": "https://ncvbdc.mohfw.gov.in/Doc/National%20Guidelines%20for%20Clinical%20Management%20of%20Dengue%20Fever%202023.pdf"
+        },
+        {
+          "sourceId": "who",
+          "title": "Dengue",
+          "publisher": "WHO",
+          "edition": "2025-08-21",
+          "year": 2025,
+          "locator": "Symptoms",
+          "url": "https://www.who.int/news-room/fact-sheets/detail/dengue-and-severe-dengue"
+        },
+        {
+          "sourceId": "arboviruses",
+          "title": "WHO guidelines for clinical management of arboviral diseases: dengue, chikungunya, Zika and yellow fever",
+          "publisher": "WHO",
+          "edition": "2025-07-04",
+          "year": 2025,
+          "locator": "Overview (context only)",
+          "url": "https://www.who.int/publications/i/item/9789240111110"
+        },
+        {
+          "sourceId": "cdc",
+          "title": "Clinical Features of Dengue",
+          "publisher": "CDC",
+          "edition": "2026-11-18",
+          "year": 2026,
+          "locator": "Clinical presentation, Febrile phase and WHO 2009 dengue classification",
+          "url": "https://www.cdc.gov/dengue/hcp/clinical-signs/"
+        }
+      ],
+      "rules": [],
+      "notes": [
+        {
+          "sourceId": "arboviruses",
+          "locator": "Overview",
+          "explanation": "Early symptoms can overlap across arboviral infections, which limits differentiation by symptoms alone."
+        },
+        {
+          "sourceId": "india",
+          "locator": "Chapter 7, sections 7.1 and 7.2",
+          "explanation": "The guideline considers fever duration and warning signs separately during triage. These draft observations cover only selected features."
+        }
+      ]
     },
     {
       "conditionId": "malaria",

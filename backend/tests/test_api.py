@@ -43,6 +43,38 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(len(rows),8)
         self.assertTrue(all(r["implementationStatus"]=="planned" for r in rows))
 
+    def test_library_is_read_only_and_matches_catalogue(self):
+        url = "/api/clinical-knowledge"
+        library = self.client.get(url).json()
+        self.assertIs(library["assessmentEnabled"], False)
+        self.assertEqual(library["findingStates"], ["present", "absent", "unknown", "not_assessed"])
+        rows = self.client.get("/api/catalogue").json()
+        self.assertEqual(rows, [dict(conditionId=p["conditionId"], label=p["label"],
+                                     reviewStatus="draft", implementationStatus="planned")
+                                for p in library["packs"]])
+        for pack in library["packs"]:
+            self.assertEqual(pack["reviewStatus"], "draft")
+            self.assertNotIn("rules", pack)
+        for method in ("POST", "PUT", "PATCH", "DELETE"):
+            self.assertEqual(self.client.request(method, url).status_code, 405)
+
+    def test_dengue_cannot_enter_synthetic_interview(self):
+        draft = self.client.get("/api/clinical-knowledge").json()["packs"][0]
+        snap = self.gate_clear()
+        eid = snap["encounterId"]
+        for finding in draft["findings"]:
+            response = self.client.post(f"/api/encounters/{eid}/commands", json={
+                "type": "record_finding", "encounterId": eid, "basedOnRevision": snap["revision"],
+                "findingId": finding["findingId"], "state": "present"})
+            self.assertEqual(response.status_code, 422)
+        self.answer(snap, question_id=draft["questions"][0]["questionId"], expected=409)
+        while snap["interview"]["state"] == "question_pending":
+            self.assertTrue(snap["interview"]["question"]["findingId"].startswith("sample."))
+            snap = self.answer(snap, "yes")
+        self.assertEqual([s["sourceId"] for s in snap["sources"]], ["synthetic-rulebook"])
+        self.assertTrue(all(c["reason"] == "rules_not_available" for c in snap["notAssessed"]))
+        self.assertEqual(snap["notAssessed"][0]["conditionId"], "dengue")
+
     def test_creation_and_contract(self):
         s=self.create()
         self.assertEqual(s["contractVersion"],"1.3")

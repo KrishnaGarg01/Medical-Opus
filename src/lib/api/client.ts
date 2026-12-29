@@ -1,4 +1,4 @@
-import type { AssessmentSnapshot, EncounterCommand } from "@/contracts/assessment";
+import type { AssessmentSnapshot, EncounterCommand, FindingState, ReviewStatus, SourceReference } from "@/contracts/assessment";
 
 const base = (import.meta.env.VITE_MEDICAL_OPUS_API_URL || "http://127.0.0.1:8000/api").replace(/\/$/, "");
 
@@ -40,7 +40,35 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return await response.json() as T;
 }
 const post = (payload: unknown): RequestInit => ({ method: "POST", body: JSON.stringify(payload) });
+interface Citation {
+  sourceId: string;
+  locator: string;
+}
+
+export interface ClinicalLibrary {
+  knowledgeReleaseId: string;
+  assessmentEnabled: false;
+  findingStates: FindingState[];
+  packs: {
+    conditionId: string;
+    label: string;
+    packVersion: string;
+    reviewStatus: ReviewStatus;
+    notes: (Citation & { explanation: string })[];
+    findings: {
+      findingId: string;
+      label: string;
+      explanation: string;
+      category: "history" | "symptom" | "warning_sign";
+      references: Citation[];
+    }[];
+    questions: { questionId: string; findingId: string; prompt: string }[];
+    sources: (SourceReference & { edition: string })[];
+  }[];
+}
+
 export const api = {
+  knowledge: () => request<ClinicalLibrary>("/clinical-knowledge"),
   health: () => request<HealthStatus>("/health"),
   list: () => request<EncounterSummary[]>("/encounters"),
   create: (preset: EncounterPreset) => request<AssessmentSnapshot>("/encounters", post({ preset })),

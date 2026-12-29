@@ -58,9 +58,21 @@ class Applicability(Definition):
     exclusions: list[Text]
 
 
+class Reference(Definition):
+    sourceId: Id
+    locator: Text
+
+
+class Note(Reference):
+    explanation: Text
+
+
 class Finding(Definition):
     findingId: Id
     label: Text
+    category: Literal["history", "symptom", "warning_sign"]
+    explanation: Text
+    references: list[Reference] = Field(min_length=1)
 
 
 class Question(Definition):
@@ -103,6 +115,7 @@ class Pack(Reviewed):
     packVersion: Version
     validation: Validation
     applicability: Applicability | None
+    notes: list[Note] = Field(default_factory=list)
     findings: list[Finding]
     questions: list[Question]
     sources: list[Source]
@@ -114,9 +127,16 @@ class Pack(Reviewed):
         sources = unique((s.sourceId for s in self.sources), "source")
         unique((q.questionId for q in self.questions), "question")
         unique((r.ruleId for r in self.rules), "rule")
+        categories = {f.findingId: f.category for f in self.findings}
+        for ref in [*self.notes, *(ref for f in self.findings for ref in f.references)]:
+            if ref.sourceId not in sources:
+                raise ValueError(f"Unknown evidence source {ref.sourceId}")
         for question in self.questions:
             if question.findingId not in findings:
                 raise ValueError(f"Unknown finding for {question.questionId}")
+            warning = categories[question.findingId] == "warning_sign"
+            if warning != (question.purpose == "danger_sign") or (warning and question.skippable):
+                raise ValueError(f"Inconsistent warning question {question.questionId}")
         for rule in self.rules:
             inputs = unique((c.findingId for c in rule.allOf), "criterion")
             refs = unique(rule.sourceIds, "source reference")
@@ -140,7 +160,7 @@ class Pack(Reviewed):
 
 
 class Release(Definition):
-    schemaVersion: Literal["1"]
+    schemaVersion: Literal["2"]
     moduleId: Id
     knowledgeReleaseId: Annotated[str, Field(pattern=r"^[a-z][a-z0-9_.-]*$")]
     packs: list[Pack] = Field(min_length=1)
