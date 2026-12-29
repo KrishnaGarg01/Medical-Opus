@@ -32,7 +32,8 @@ export function KnowledgeLibrary() {
   </div>;
   if (!data) return <p role="status" className="p-8">Loading clinical knowledge...</p>;
 
-  const pack = data.packs[selected]!;
+  const pack = data.packs[selected];
+  if (!pack) return <p role="status" className="p-8">No knowledge packs available.</p>;
   const populated = data.packs.filter(item => item.findings.length > 0).length;
   const findings = data.packs.reduce((total, item) => total + item.findings.length, 0);
   const references = new Set(data.packs.flatMap(item =>

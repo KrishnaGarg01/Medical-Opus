@@ -63,6 +63,7 @@ export function EncounterWorkspace({
 
   return (
     <div className="flex min-h-dvh flex-col bg-clinical-sheet text-clinical-ink">
+      <h1 className="sr-only">{onCommand ? "Synthetic encounter workspace" : "Development scenarios"}</h1>
       {/* Persistent prototype notice */}
 
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-clinical-rule bg-clinical-sunken px-5 py-2 text-xs font-medium">
@@ -120,7 +121,7 @@ export function EncounterWorkspace({
 
         <WorkspaceColumn
           id="clinical-assessment"
-          title="Clinical assessment"
+          title="Synthetic assessment"
         >
           <DifferentialList snapshot={snapshot} />
 

@@ -83,7 +83,7 @@ export function LiveEncounter({ encounterId }: { encounterId?: string }) {
           <div>
             <p className="text-sm font-semibold">Synthetic encounter workspace</p>
             <p role="status" className="text-xs text-clinical-ink-secondary">
-              {online ? "Local FastAPI connected · SQLite persistence" : "Local API not confirmed"} · No real patient information
+              {online ? "Local API connected · SQLite persistence" : busy ? "Checking local API..." : "Local API unavailable"} · No real patient information
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">

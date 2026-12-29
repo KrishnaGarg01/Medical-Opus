@@ -141,8 +141,7 @@ export function CaseRecord({ snapshot }: CaseRecordProps) {
       {/* Prototype limitation */}
       <div className="mt-5 border-t border-clinical-rule px-4 py-3">
         <p className="text-xs leading-relaxed text-clinical-ink-muted">
-          Read-only case record. Recording, editing and
-          withdrawal require a connected assessment engine.
+          Read-only case record. Findings cannot be edited or withdrawn in this panel.
         </p>
       </div>
     </div>

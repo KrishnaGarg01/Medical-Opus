@@ -316,7 +316,7 @@ function QuestionForm({
       <p className="border-t border-clinical-rule pt-4 text-xs leading-relaxed text-clinical-ink-muted">
         {onCommand
           ? "Connected synthetic demonstration. Answers are saved to the local database and evaluated using fictional rules only."
-          : "Prototype mode. Answers are not saved to a clinical engine. Question selection and clinical reasoning require a connected backend."}
+          : "Development scenario. Answers only preview commands and are never saved."}
       </p>
     </form>
   );
