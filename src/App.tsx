@@ -1,5 +1,6 @@
 
-import { BookOpen, ClipboardList, FolderOpen, LayoutDashboard, LibraryBig, FlaskConical } from "lucide-react";
+import { PatientIntake } from "@/features/intake/PatientIntake";
+import { UserRoundPlus, BookOpen, ClipboardList, FolderOpen, LayoutDashboard, LibraryBig, FlaskConical } from "lucide-react";
 import { EncounterIndex } from "@/features/encounter/EncounterIndex";
 import { useEffect, useState } from "react";
 import { KnowledgeLibrary } from "@/features/knowledge/KnowledgeLibrary";
@@ -253,7 +254,8 @@ function FixtureApp() {
 
 const sections = [
   ["dashboard", "Dashboard", LayoutDashboard],
-  ["workspace", "Encounter workspace", ClipboardList],
+  ["intake", "Patient intake", UserRoundPlus],
+  ["workspace", "Synthetic workspace", ClipboardList],
   ["saved", "Saved encounters", FolderOpen],
   ["library", "Clinical Knowledge Library", BookOpen],
   ["fixtures", "Development scenarios", FlaskConical],
@@ -308,6 +310,7 @@ function App() {
       </header>
       <div id="content" tabIndex={-1} className="outline-none">
         {section === "workspace" ? <LiveEncounter key={id} encounterId={id} />
+          : section === "intake" ? <PatientIntake key={id} id={id} />
           : section === "library" ? <KnowledgeLibrary />
           : section === "fixtures" ? <FixtureApp />
           : <EncounterIndex key={section} dashboard={section === "dashboard"} />}

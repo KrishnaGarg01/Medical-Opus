@@ -1,3 +1,4 @@
+import type { Intake, IntakeSummary, Profile, Questionnaire, State } from "@/features/intake/types";
 import type { AssessmentSnapshot, EncounterCommand, FindingState, ReviewStatus, SourceReference } from "@/contracts/assessment";
 
 const base = (import.meta.env.VITE_MEDICAL_OPUS_API_URL || "http://127.0.0.1:8000/api").replace(/\/$/, "");
@@ -68,6 +69,14 @@ export interface ClinicalLibrary {
 }
 
 export const api = {
+  intakeQuestions: () => request<Questionnaire>("/intakes/questions"),
+  intakes: () => request<IntakeSummary[]>("/intakes"),
+  intake: (id: string) => request<Intake>("/intakes/" + encodeURIComponent(id)),
+  register: (profile: Profile & { exposures: Record<string, State> }) =>
+    request<Intake>("/intakes", post(profile)),
+  observe: (id: string, basedOnRevision: number, observationId: string, state: State) =>
+    request<Intake>("/intakes/" + encodeURIComponent(id) + "/observations",
+      post({ basedOnRevision, observationId, state })),
   knowledge: () => request<ClinicalLibrary>("/clinical-knowledge"),
   health: () => request<HealthStatus>("/health"),
   list: () => request<EncounterSummary[]>("/encounters"),

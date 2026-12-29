@@ -91,12 +91,18 @@ export function EncounterIndex({ dashboard }: { dashboard: boolean }) {
         <div>
           <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-clinical-action">Adult acute febrile illness</p>
           <h1 className="font-serif text-4xl font-semibold tracking-tight">{dashboard ? "Dashboard" : "Saved encounters"}</h1>
-          <p className="mt-2 text-sm text-clinical-ink-secondary">Synthetic encounters use fictional rules. Draft clinical knowledge is for review only.</p>
+          <p className="mt-2 text-sm text-clinical-ink-secondary">Educational intake collects observations only. The separate simulator uses fictional rules.</p>
         </div>
-        <button disabled={creating} onClick={start} className="inline-flex min-h-12 items-center gap-2 rounded-sm bg-clinical-action px-5 py-3 text-sm font-semibold text-white hover:bg-clinical-action-hover disabled:opacity-60">
-          <Plus size={18} />{creating ? "Starting encounter..." : "Start New Synthetic Encounter"}
-        </button>
+        <div className="flex flex-wrap gap-3">
+          <a href="#intake/new" className="inline-flex min-h-12 items-center gap-2 rounded-sm bg-clinical-action px-5 py-3 text-sm font-semibold text-white hover:bg-clinical-action-hover">
+            <Plus size={18} /> New Patient Intake
+          </a>
+          <button disabled={creating} onClick={start} className="inline-flex min-h-12 items-center gap-2 rounded-sm border border-clinical-control bg-clinical-paper px-4 py-3 text-sm font-semibold text-clinical-action hover:bg-clinical-selected disabled:opacity-60">
+            <Plus size={18} />{creating ? "Starting encounter..." : "Start New Synthetic Encounter"}
+          </button>
+        </div>
       </header>
+      <a className={link} href="#intake">View saved educational intakes <ArrowRight size={15} /></a>
       {error && <p role="alert" className="mt-4 text-sm text-clinical-alarm">{error}</p>}
       {dashboard && (
         <dl className="mt-8 grid divide-y divide-clinical-rule border-y border-clinical-rule bg-clinical-paper sm:grid-cols-3 sm:divide-x sm:divide-y-0">

@@ -4,8 +4,8 @@ B.Tech major project | Explainable decision support for adult acute febrile illn
 
 **Local academic prototype. Use synthetic data only. Clinical assessment is disabled.**
 The connected demonstration evaluates fictional findings against fictional conditions.
-The Clinical Knowledge Library is read-only. Its draft content has no role in
-question selection, screening or assessment. No clinical performance has been established.
+Educational intake uses draft prompts from the read-only Clinical Knowledge Library
+for observation collection only. The simulator never evaluates these responses. No clinical performance has been established.
 
 ## Run the demonstration on Windows
 
@@ -56,6 +56,25 @@ npm.cmd run dev -- --host 127.0.0.1 --port 5173 --strictPort
 
 ## Evaluation walkthrough
 
+### Educational patient intake
+
+1. Select **New Patient Intake** on the dashboard. Enter a fictional adult name,
+   age, sex, complaint and fever duration. Leave duration blank if unknown.
+   Do not enter any real-world identifiers. The patient reference is generated on save.
+2. Record structured history and any known exposures. Confirm the profile is invented.
+   Registration is fixed once saved. Create another intake to change profile details.
+3. The interview uses 51 observation fields linked to 79 source questions.
+   Explicit equivalence groups share answers. Distinct qualifiers such as persistent
+   vomiting or breathlessness at rest remain separate. No answer fills other fields.
+4. Select Yes, No or Unknown to save and advance. **Review observations** lists
+   all three groups, including unanswered items. Select a row to edit or clear it.
+   Unknown is a recorded answer. Clearing returns the item to not yet assessed.
+5. Open **Intake revision history** to inspect changes. Use **Patient intake** to
+   reopen a saved record. Completing collection only opens the review. Even a
+   candidate warning sign produces no triage, alert, score or clinical conclusion.
+
+### Fictional reasoning demonstration
+
 1. **Dashboard**. Show the API connection, actual saved count and populated pack
    coverage. The recent list shows up to five encounters in last-updated order.
 2. **Start New Synthetic Encounter**. The two sample safety signs begin unassessed.
@@ -99,12 +118,24 @@ npm.cmd run dev -- --host 127.0.0.1 --port 5173 --strictPort
   79 candidate findings, 79 candidate questions and 14 linked sources.
   Only catalogue IDs and labels appear in the simulator's unassessed entries.
 
+- **Educational intake** - [Intake API](backend/app/intake.py) uses separate
+  `educational_intake` and `intake_revision` tables in the same database. Each
+  encounter retains its fictional profile, release ID and questionnaire snapshot.
+  Observations are reconstructed from timestamped registration and answer events.
+  A writer lock and revision checks prevent stale corrections. No simulator commands
+  or assessment snapshots are created by this workflow.
+
 ## Local API
 
 [Interactive API documentation](http://127.0.0.1:8000/docs) is available while the backend runs.
 
 | Method | Path | Purpose |
 | --- | --- | --- |
+| GET | `/api/intakes/questions` | Educational questionnaire with draft references |
+| GET | `/api/intakes` | Saved educational intakes |
+| POST | `/api/intakes` | Register a fictional profile and initial exposures |
+| GET | `/api/intakes/{id}` | Profile, questionnaire, observations and revision history |
+| POST | `/api/intakes/{id}/observations` | Save, correct or clear a revision-checked answer |
 | GET | `/api/health` | Synthetic mode, database and engine metadata |
 | GET | `/api/catalogue` | Condition names and review status |
 | GET | `/api/clinical-knowledge` | Read-only pack definitions and references |

@@ -4,6 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from .database import Repository
+from .intake import initialize_intake, intake_router
 from .engine import CommandRejected
 from .knowledge import CLINICAL_RELEASE, RELEASE_ID, ENGINE_VERSION
 from .schemas import Command, CreateEncounter
@@ -13,10 +14,12 @@ def create_app(db_path=None):
     @asynccontextmanager
     async def lifespan(app):
         repo.initialize()
+        initialize_intake(repo)
         yield
 
     app = FastAPI(title="Medical Opus — Synthetic Prototype", version="1.0.0",
                   description="Educational synthetic encounters only. Not for clinical use.", lifespan=lifespan)
+    app.include_router(intake_router(repo))
     app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
                        allow_methods=["GET", "POST"], allow_headers=["Content-Type"])
     @app.exception_handler(CommandRejected)
