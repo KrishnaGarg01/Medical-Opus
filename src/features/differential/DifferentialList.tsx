@@ -84,7 +84,7 @@ export function DifferentialList({
       {/* Differential safety restrictions */}
 
       {isPaused && (
-        <section className="space-y-2 border-l-4 border-clinical-alarm bg-clinical-alarm-tint px-4 py-3">
+        <section className="space-y-2 rounded-sm border border-clinical-alarm bg-clinical-alarm-tint px-4 py-3">
           <h3 className="text-sm font-semibold text-clinical-alarm-deep">
             Differential assessment paused
           </h3>
@@ -102,7 +102,7 @@ export function DifferentialList({
 
       {differentialGate.state ===
         "resumed_by_doctor" && (
-        <section className="space-y-2 border-l-2 border-clinical-control bg-clinical-sheet px-4 py-3">
+        <section className="space-y-2 rounded-sm border border-clinical-control bg-clinical-sheet px-4 py-3">
           <h3 className="text-sm font-medium">
             Assessment resumed by doctor
           </h3>
@@ -156,7 +156,7 @@ export function DifferentialList({
               {conditionOrder.note}
             </p>
 
-            <div className="border-t border-clinical-rule">
+            <div className="overflow-hidden rounded border border-clinical-rule">
               {conditions.map((condition) => (
                 <ConditionRow
                   key={`${snapshot.encounterId}:${snapshot.revision}:${condition.conditionId}`}

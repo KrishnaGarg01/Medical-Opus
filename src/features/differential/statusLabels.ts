@@ -21,9 +21,9 @@ export const conditionStatusClasses: Record<
   ConditionStatus,
   string
 > = {
-  supported: "text-clinical-ink font-semibold",
-  needs_information: "text-clinical-unsure font-medium",
-  less_likely: "text-clinical-ink-secondary font-medium",
+  supported: "inline-flex w-fit items-center rounded border border-clinical-action/30 bg-clinical-selected px-2 py-0.5 text-xs font-semibold text-clinical-action",
+  needs_information: "inline-flex w-fit items-center rounded border border-clinical-unsure/30 bg-clinical-unsure-tint px-2 py-0.5 text-xs font-medium text-clinical-unsure",
+  less_likely: "inline-flex w-fit items-center rounded border border-clinical-rule bg-clinical-sunken px-2 py-0.5 text-xs font-medium text-clinical-ink-secondary",
 };
 
 export const notAssessedReasonLabels: Record<

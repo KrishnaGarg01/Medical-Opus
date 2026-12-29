@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { ArrowLeft, Play } from "lucide-react";
+import { GlyphArrowLeft, GlyphPlay } from "@/components/clinical/ClinicalIcons";
+import { RuleLabSkeleton } from "@/components/clinical/Skeleton";
 import { request } from "@/lib/api/client";
 
 const states = ["present", "absent", "unknown", "not_assessed"] as const;
@@ -38,9 +39,22 @@ interface Result {
 
 const path = "/dev/rule-lab";
 const label = (value: string) => value.replaceAll("_", " ");
-const field = "block min-h-11 w-full rounded-sm border border-clinical-control bg-clinical-paper px-3 py-2 capitalize";
-const panel = "min-w-0 border border-clinical-rule bg-clinical-paper p-5";
-const heading = "mb-4 font-serif text-xl font-semibold";
+const field = "block min-h-10 w-full rounded-sm border border-clinical-control bg-clinical-paper px-3 py-2 capitalize hover:border-clinical-action focus:border-clinical-action";
+const panel = "clinical-surface min-w-0 p-5 sm:p-6";
+const heading = "mb-4 font-serif text-xl font-semibold tracking-tight";
+
+function outcomeBadge(outcome: Outcome) {
+  switch (outcome) {
+    case "matched":
+      return "border-clinical-action/30 bg-clinical-selected text-clinical-action";
+    case "indeterminate":
+      return "border-clinical-unsure/30 bg-clinical-unsure-tint text-clinical-unsure";
+    case "not_matched":
+      return "border-clinical-rule bg-clinical-sunken text-clinical-ink";
+    case "not_applicable":
+      return "border-dashed border-clinical-control bg-clinical-sheet text-clinical-ink-secondary";
+  }
+}
 
 function Criteria({ group, names }: { group: Group; names: Lab["findings"] }) {
   return <div className="my-2 border-l-2 border-clinical-rule pl-4">
@@ -87,12 +101,12 @@ export default function RuleLab() {
     finally { setBusy(false); }
   }
 
-  return <main className="mx-auto max-w-6xl px-5 py-7 text-sm sm:px-8">
-    <a className="inline-flex min-h-11 items-center gap-2 font-medium text-clinical-action underline" href="#fixtures">
-      <ArrowLeft size={16} /> Development scenarios
+  return <main className="mx-auto max-w-6xl px-5 py-8 text-sm sm:px-8">
+    <a className="inline-flex min-h-10 items-center gap-1.5 font-semibold text-clinical-action hover:underline underline-offset-4" href="#fixtures">
+      <GlyphArrowLeft size={15} /> Development scenarios
     </a>
-    <h1 className="font-serif text-3xl font-semibold sm:text-4xl">Rule Validation Laboratory</h1>
-    <p className="my-5 border-l-4 border-clinical-action bg-clinical-selected p-4">
+    <h1 className="mt-2 font-serif text-3xl font-semibold tracking-tight sm:text-4xl">Rule Validation Laboratory</h1>
+    <p className="my-5 rounded-sm border border-clinical-action/35 bg-clinical-selected/70 p-4 text-clinical-ink">
       Development only. These fictional marker patterns test software behaviour. No patient records, clinical rules or clinical validation are involved.
     </p>
     {lab && rule ? <>
@@ -136,30 +150,35 @@ export default function RuleLab() {
             ))}
           </fieldset>
           <div className="flex flex-wrap items-center gap-4">
-            <button className="inline-flex min-h-11 items-center gap-2 rounded-sm bg-clinical-action px-4 font-semibold text-white hover:bg-clinical-action-hover"
-              disabled={busy} onClick={run}><Play size={16} />{busy ? "Running..." : "Run fixture"}</button>
-            <button className="min-h-11 font-medium underline" disabled={busy} onClick={() => { setInputs({}); clearTrace(); }}>Reset inputs</button>
+            <button className="inline-flex min-h-11 items-center gap-2 rounded-sm bg-clinical-action px-4 font-semibold text-clinical-paper hover:bg-clinical-action-hover disabled:opacity-50"
+              disabled={busy} onClick={run}><GlyphPlay size={14} />{busy ? "Running..." : "Run fixture"}</button>
+            <button className="min-h-11 font-medium text-clinical-ink-secondary hover:text-clinical-ink hover:underline underline-offset-4" disabled={busy} onClick={() => { setInputs({}); clearTrace(); }}>Reset inputs</button>
           </div>
           <div role="status" className="mt-5 border-t border-clinical-rule pt-4">
             {result ? <>
-              <h2 className="font-serif text-2xl font-semibold capitalize">{label(result.outcome)}</h2>
+              <div className="flex flex-wrap items-center gap-3">
+                <h2 className="font-serif text-2xl font-semibold capitalize">{label(result.outcome)}</h2>
+                <span className={"inline-flex rounded border px-2.5 py-0.5 text-xs font-semibold capitalize " + outcomeBadge(result.outcome)}>{label(result.outcome)}</span>
+              </div>
               <p className="mt-2">{result.explanation}</p>
-              <p className="mt-2 text-xs">Evaluated inputs &middot; {result.matched.length} matched / {result.unmatched.length} unmatched / {result.unresolved.length} unresolved</p>
-            </> : error ? <p className="font-medium text-clinical-alarm">{error}</p> : "Run a fixture to see its outcome and explanation."}
+              <p className="clinical-numeric mt-2 text-xs text-clinical-ink-secondary">Evaluated inputs &middot; {result.matched.length} matched / {result.unmatched.length} unmatched / {result.unresolved.length} unresolved</p>
+            </> : error ? <p className="rounded border border-clinical-alarm/40 bg-clinical-alarm-tint p-3 font-medium text-clinical-alarm-deep">{error}</p> : <p className="text-clinical-ink-secondary">Run a fixture to see its outcome and explanation.</p>}
           </div>
         </section>
       </div>
       {result && <section className={panel + " mt-5"}>
         <h2 className={heading}>Evaluation trace</h2>
-        <ol>{result.trace.map(step => <li key={step.path} className="grid gap-2 border-t border-clinical-rule py-3 md:grid-cols-[1fr_2fr_1fr_3fr]">
-          <code className="text-xs">{step.path}</code>
-          <span>{step.test}{step.actual && <span className="block text-clinical-ink-secondary">Recorded: {label(step.actual)}</span>}</span>
-          <strong className="capitalize">{label(step.outcome)}</strong>
-          <span>{step.reason}</span>
-        </li>)}</ol>
-        <p className="mt-4 break-all text-xs text-clinical-ink-secondary">Engine {result.engineVersion} &middot; Release SHA-256 {result.releaseDigest}</p>
+        <div className="overflow-hidden rounded border border-clinical-rule">
+          <ol className="divide-y divide-clinical-rule">{result.trace.map(step => <li key={step.path} className="grid items-start gap-2 px-4 py-3 hover:bg-clinical-sheet md:grid-cols-[1fr_2fr_auto_3fr]">
+            <code className="rounded bg-clinical-sunken px-1.5 py-0.5 font-mono text-xs text-clinical-ink">{step.path}</code>
+            <span>{step.test}{step.actual && <span className="block text-xs text-clinical-ink-secondary">Recorded: {label(step.actual)}</span>}</span>
+            <span className={"inline-flex w-fit rounded border px-2 py-0.5 text-xs font-semibold capitalize " + outcomeBadge(step.outcome)}>{label(step.outcome)}</span>
+            <span className="text-clinical-ink-secondary">{step.reason}</span>
+          </li>)}</ol>
+        </div>
+        <p className="mt-4 break-all font-mono text-xs text-clinical-ink-muted">Engine {result.engineVersion} &middot; Release SHA-256 {result.releaseDigest}</p>
       </section>}
     </> : error ? <p role="alert">{error} <button className="underline" onClick={() => location.reload()}>Retry</button></p> :
-      <p role="status">Loading fictional fixtures...</p>}
+      <RuleLabSkeleton />}
   </main>;
 }

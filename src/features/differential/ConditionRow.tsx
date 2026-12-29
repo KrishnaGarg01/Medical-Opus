@@ -1,6 +1,6 @@
 
 import { useId, useState } from "react";
-import { ChevronDown, ChevronRight } from "lucide-react";
+import { GlyphChevronDown, GlyphChevronRight } from "@/components/clinical/ClinicalIcons";
 
 import type {
   ConditionAssessment,
@@ -50,8 +50,8 @@ function EvidenceMarks({
       </span>
 
       {items.length === 0 ? (
-        <span className="text-sm text-clinical-ink-muted">
-          <span aria-hidden="true">—</span>
+        <span className="clinical-numeric text-xs text-clinical-ink-muted">
+          <span aria-hidden="true">0</span>
           <span className="sr-only">
             No entries supplied
           </span>
@@ -103,7 +103,7 @@ export function ConditionRow({
   const panelId = useId();
 
   return (
-    <article className="min-w-0 border-b border-clinical-rule">
+    <article className="min-w-0 border-b border-clinical-rule last:border-b-0">
 
       {/* Condition heading and expansion control */}
 
@@ -115,33 +115,31 @@ export function ConditionRow({
         onClick={() =>
           setExpanded((previous) => !previous)
         }
-        className={`flex min-h-12 w-full items-start gap-3 px-4 py-4 text-left transition-colors ${
+        className={`flex min-h-12 w-full items-center gap-3 px-4 py-3.5 text-left ${
           expanded
-            ? "bg-clinical-selected"
+            ? "bg-clinical-selected/70"
             : "bg-clinical-paper hover:bg-clinical-sheet"
         }`}
       >
         {expanded ? (
-          <ChevronDown
-            size={18}
-            aria-hidden="true"
-            className="mt-0.5 shrink-0 text-clinical-action"
+          <GlyphChevronDown
+            size={16}
+            className="shrink-0 text-clinical-action"
           />
         ) : (
-          <ChevronRight
-            size={18}
-            aria-hidden="true"
-            className="mt-0.5 shrink-0 text-clinical-ink-secondary"
+          <GlyphChevronRight
+            size={16}
+            className="shrink-0 text-clinical-ink-secondary"
           />
         )}
 
-        <span className="grid min-w-0 flex-1 grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <span className="grid min-w-0 flex-1 grid-cols-1 items-center gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
           <span className="break-words text-sm font-semibold text-clinical-ink">
             {condition.label}
           </span>
 
           <span
-            className={`break-words text-sm ${conditionStatusClasses[condition.status]}`}
+            className={`break-words ${conditionStatusClasses[condition.status]}`}
           >
             {conditionStatusLabels[condition.status]}
           </span>
@@ -150,21 +148,27 @@ export function ConditionRow({
 
       {/* Compact evidence ledger */}
 
-      <div className="grid grid-cols-3 gap-3 bg-clinical-paper px-4 pb-4 pt-1">
-        <EvidenceMarks
-          label="For"
-          items={condition.supporting}
-        />
+      <div className="grid grid-cols-3 divide-x divide-clinical-rule/70 border-t border-clinical-rule/50 bg-clinical-paper px-4 py-3">
+        <div className="pr-3">
+          <EvidenceMarks
+            label="For"
+            items={condition.supporting}
+          />
+        </div>
 
-        <EvidenceMarks
-          label="Against"
-          items={condition.contradicting}
-        />
+        <div className="px-3">
+          <EvidenceMarks
+            label="Against"
+            items={condition.contradicting}
+          />
+        </div>
 
-        <EvidenceMarks
-          label="Missing"
-          items={condition.missing}
-        />
+        <div className="pl-3">
+          <EvidenceMarks
+            label="Missing"
+            items={condition.missing}
+          />
+        </div>
       </div>
 
       {/* Expandable clinical reasoning */}

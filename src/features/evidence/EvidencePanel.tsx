@@ -75,7 +75,7 @@ function EvidenceSection({
                     return (
                       <span
                         key={`${sourceId}-${index}`}
-                        className="break-all border border-clinical-rule bg-clinical-paper px-2 py-1 text-xs"
+                        className="break-all rounded border border-clinical-rule bg-clinical-paper px-2 py-0.5 font-mono text-[0.7rem] text-clinical-ink-secondary"
                       >
                         {sourceIndex >= 0
                           ? `Source [${sourceIndex + 1}]`
@@ -127,12 +127,12 @@ export function EvidencePanel({
     );
 
   return (
-    <div className="min-w-0 space-y-5 border-t border-clinical-rule bg-clinical-sheet p-4">
+    <div className="min-w-0 space-y-5 border-t border-clinical-rule bg-clinical-sheet/80 p-5">
 
       {/* Assessment explanation */}
 
-      <section className="space-y-2">
-        <h4 className="text-xs font-semibold uppercase tracking-wider text-clinical-ink-secondary">
+      <section className="space-y-2 rounded border border-clinical-rule bg-clinical-paper p-3.5">
+        <h4 className="text-[0.7rem] font-semibold uppercase tracking-wider text-clinical-action">
           Assessment rationale
         </h4>
 
@@ -213,7 +213,7 @@ export function EvidencePanel({
               return (
                 <li
                   key={source.sourceId}
-                  className="space-y-1 border-l-2 border-clinical-control pl-3"
+                  className="space-y-1 rounded-sm border border-clinical-rule bg-clinical-paper px-3.5 py-2.5"
                 >
                   <p className="clinical-note break-words">
                     [{number}] {source.title}

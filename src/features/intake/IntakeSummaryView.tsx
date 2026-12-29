@@ -1,14 +1,19 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, Printer } from "lucide-react";
+import { GlyphArrowLeft, GlyphPrint } from "@/components/clinical/ClinicalIcons";
 import type { Citation, Intake, IntakeReview, State } from "./types";
 import { categories, historyFields, historyKeys, stamp, states } from "./display";
 
-const title = "mb-3 font-serif text-xl font-semibold";
+const title = "mb-3 font-serif text-xl font-semibold tracking-tight";
 const section = "mt-6 border-t border-clinical-rule pt-5";
-const button = "flex min-h-11 items-center gap-2 px-3 font-semibold text-clinical-action hover:bg-clinical-selected";
+const button = "inline-flex min-h-10 items-center gap-2 rounded-sm border border-clinical-control bg-clinical-paper px-3.5 text-sm font-semibold text-clinical-action hover:border-clinical-action hover:bg-clinical-selected";
 
 function Answer({ value }: { value: State }) {
-  return <span className={value === "not_assessed" ? "text-clinical-ink-muted" : "font-semibold"}>{states[value]}</span>;
+  const tone = value === "unknown"
+    ? "border-clinical-unsure/30 bg-clinical-unsure-tint text-clinical-unsure"
+    : value === "not_assessed"
+      ? "border-dashed border-clinical-control/60 bg-clinical-sheet text-clinical-ink-muted"
+      : "border-clinical-action/25 bg-clinical-selected text-clinical-action";
+  return <span className={"inline-flex rounded-sm border px-2 py-0.5 text-xs font-semibold print:border-0 print:bg-transparent print:p-0 print:text-black " + tone}>{states[value]}</span>;
 }
 
 export function IntakeSummaryView({ record, review, back }: {
@@ -29,14 +34,14 @@ export function IntakeSummaryView({ record, review, back }: {
   }
   const ids = [...sources.keys()];
 
-  return <article className="intake-report border border-clinical-rule bg-clinical-paper p-4 text-sm leading-relaxed sm:p-8">
+  return <article className="intake-report clinical-surface p-5 text-sm leading-relaxed sm:p-8">
     <div className="mb-5 flex flex-wrap justify-between gap-2 print:hidden">
-      <button className={button} onClick={back}><ArrowLeft size={16} /> Back to intake</button>
-      <button className={button} onClick={() => window.print()}><Printer size={16} /> Print summary</button>
+      <button className={button} onClick={back}><GlyphArrowLeft size={15} /> Back to intake</button>
+      <button className="inline-flex min-h-10 items-center gap-2 rounded-sm bg-clinical-action px-4 text-sm font-semibold text-clinical-paper hover:bg-clinical-action-hover" onClick={() => window.print()}><GlyphPrint size={15} /> Print summary</button>
     </div>
-    <h2 className="font-serif text-3xl font-semibold" tabIndex={-1} ref={heading}>Assessment review</h2>
-    <p className="mt-1 text-clinical-ink-secondary">Medical Opus &middot; Fictional educational record &middot; {record.patientRef} &middot; Revision {record.revision}</p>
-    <aside className="mt-4 border-l-4 border-clinical-action bg-clinical-sheet p-4">
+    <h2 className="font-serif text-3xl font-semibold tracking-tight" tabIndex={-1} ref={heading}>Assessment review</h2>
+    <p className="mt-1 font-mono text-xs text-clinical-ink-secondary">Medical Opus &middot; Fictional educational record &middot; {record.patientRef} &middot; Revision {record.revision}</p>
+    <aside className="mt-4 rounded-sm border border-clinical-action/35 bg-clinical-sheet p-4">
       <strong>Clinical assessment disabled. All conditions remain unassessed.</strong>
       <p>References document why observations were collected. A Yes or No answer neither supports nor contradicts a diagnosis here. This draft interview provides no triage, treatment advice or clinical clearance.</p>
     </aside>
@@ -67,11 +72,12 @@ export function IntakeSummaryView({ record, review, back }: {
       <h3 className={title}>Evidence mapping</h3>
       <p>Pack order follows the catalogue for {record.releaseId}. A shared answer can appear in several packs. Each entry retains its original source.</p>
       {review.unavailableOrigins > 0 && <p role="alert">Unresolved source mappings: {review.unavailableOrigins}. No replacement release was assumed.</p>}
-      <nav aria-label="Evidence by condition" className="my-4 flex flex-wrap gap-1 print:hidden">
+      <nav aria-label="Evidence by condition" className="my-4 flex flex-wrap gap-1.5 print:hidden">
         {review.packs.map(p => <button key={p.conditionId} aria-pressed={p.conditionId === active}
           onClick={() => setActive(p.conditionId)}
-          className="min-h-11 border border-clinical-rule px-3 text-left hover:bg-clinical-sheet aria-pressed:bg-clinical-action aria-pressed:text-white">
-          {p.label}
+          className="inline-flex min-h-10 items-center gap-2 rounded-sm border border-clinical-rule bg-clinical-paper px-3 text-left text-xs font-semibold hover:border-clinical-action hover:bg-clinical-sheet aria-pressed:border-clinical-action aria-pressed:bg-clinical-action aria-pressed:text-clinical-paper">
+          <span>{p.label}</span>
+          <span className="clinical-numeric opacity-75">{p.observations.length}</span>
         </button>)}
       </nav>
       {review.packs.map(p => <section key={p.conditionId} className={active === p.conditionId ? "mt-4" : "mt-4 hidden print:block"}>

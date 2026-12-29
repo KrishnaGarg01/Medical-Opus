@@ -1,10 +1,11 @@
 
 import { PatientIntake } from "@/features/intake/PatientIntake";
-import { UserRoundPlus, BookOpen, ClipboardList, FolderOpen, LayoutDashboard, LibraryBig, FlaskConical } from "lucide-react";
 import { EncounterIndex } from "@/features/encounter/EncounterIndex";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { KnowledgeLibrary } from "@/features/knowledge/KnowledgeLibrary";
 import { LiveEncounter } from "@/features/encounter/LiveEncounter";
+import { PrototypeNotice } from "@/features/legal/PrototypeNotice";
+import { RuleLabSkeleton } from "@/components/clinical/Skeleton";
 
 import type { AssessmentSnapshot } from "@/contracts/assessment";
 
@@ -195,58 +196,61 @@ function FixtureApp() {
 
       <section
         aria-label="Development scenario controls"
-        className="flex flex-wrap items-center justify-between gap-4 border-b border-clinical-rule bg-clinical-sunken px-5 py-3"
+        className="border-b border-clinical-rule bg-clinical-sunken"
       >
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wider">
-            Development controls
-          </p>
+        <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-4 px-5 py-3">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-clinical-ink">
+              Development controls
+            </p>
+            <p className="text-xs text-clinical-ink-secondary">
+              {scenarios.length} synthetic assessment scenarios
+            </p>
+          </div>
 
-          <p className="text-xs text-clinical-ink-secondary">
-            Synthetic assessment scenarios
-          </p>
+          <div className="flex min-w-0 flex-wrap items-center gap-3">
+            <label
+              htmlFor="development-scenario"
+              className="text-xs font-semibold uppercase tracking-wide text-clinical-ink-secondary"
+            >
+              Test scenario
+            </label>
+
+            <select
+              id="development-scenario"
+              value={activeScenario.id}
+              onChange={(event) =>
+                setScenarioId(event.target.value)
+              }
+              className="min-h-10 w-full max-w-full rounded-sm border border-clinical-control bg-clinical-paper px-3 py-2 text-sm font-medium text-clinical-ink hover:border-clinical-action sm:w-80"
+            >
+              {scenarioGroups.map((group) => (
+                <optgroup
+                  key={group.label}
+                  label={group.label}
+                >
+                  {group.scenarios.map((scenario) => (
+                    <option
+                      key={scenario.id}
+                      value={scenario.id}
+                    >
+                      {scenario.label}
+                    </option>
+                  ))}
+                </optgroup>
+              ))}
+            </select>
+          </div>
+
+          {RuleLab && (
+            <a
+              href="#fixtures/lab"
+              className="inline-flex min-h-10 items-center rounded-sm border border-clinical-control bg-clinical-paper px-3.5 text-sm font-semibold text-clinical-action hover:border-clinical-action hover:bg-clinical-selected"
+            >
+              Rule Validation Laboratory
+            </a>
+          )}
         </div>
-
-        <div className="flex min-w-0 flex-wrap items-center gap-3">
-          <label
-            htmlFor="development-scenario"
-            className="text-sm font-medium"
-          >
-            Test scenario
-          </label>
-
-          <select
-            id="development-scenario"
-            value={activeScenario.id}
-            onChange={(event) =>
-              setScenarioId(event.target.value)
-            }
-            className="min-h-11 w-full max-w-full rounded-sm border border-clinical-control bg-clinical-paper px-3 py-2 text-sm font-medium text-clinical-ink sm:w-80"
-          >
-            {scenarioGroups.map((group) => (
-              <optgroup
-                key={group.label}
-                label={group.label}
-              >
-                {group.scenarios.map((scenario) => (
-                  <option
-                    key={scenario.id}
-                    value={scenario.id}
-                  >
-                    {scenario.label}
-                  </option>
-                ))}
-              </optgroup>
-            ))}
-          </select>
-        </div>
-
-        {RuleLab && <a href="#fixtures/lab" className="inline-flex min-h-11 items-center gap-2 rounded-sm border border-clinical-control bg-clinical-paper px-3 text-sm font-semibold text-clinical-action">
-          <FlaskConical size={16} /> Rule Validation Laboratory
-        </a>}
-        <p className="text-xs text-clinical-ink-secondary">
-          {scenarios.length} synthetic scenarios available
-        </p>
       </section>
 
       <EncounterWorkspace
@@ -258,18 +262,25 @@ function FixtureApp() {
 }
 
 const sections = [
-  ["dashboard", "Dashboard", LayoutDashboard],
-  ["intake", "Patient intake", UserRoundPlus],
-  ["workspace", "Synthetic workspace", ClipboardList],
-  ["saved", "Saved encounters", FolderOpen],
-  ["library", "Clinical Knowledge Library", BookOpen],
-  ["fixtures", "Development scenarios", FlaskConical],
+  ["dashboard", "Dashboard"],
+  ["intake", "Patient intake"],
+  ["workspace", "Synthetic workspace"],
+  ["saved", "Saved encounters"],
+  ["library", "Clinical Knowledge Library"],
+  ["fixtures", "Development scenarios"],
 ] as const;
+
+const legalPages = {
+  terms: "Prototype terms",
+  privacy: "Privacy and local data",
+} as const;
 
 function App() {
   const [hash, setHash] = useState(location.hash);
   const [page, id] = hash.slice(1).split("/");
-  const [section, title] = sections.find(([key]) => key === page) ?? sections[0];
+  const isLegal = page === "terms" || page === "privacy";
+  const [section, navTitle] = sections.find(([key]) => key === page) ?? sections[0];
+  const title = isLegal ? legalPages[page] : navTitle;
   const [lastId, setLastId] = useState(section === "workspace" ? id : undefined);
 
   useEffect(() => {
@@ -289,39 +300,52 @@ function App() {
   }, [title]);
 
   return (
-    <div className="min-h-dvh bg-clinical-sheet text-clinical-ink">
+    <div className="flex min-h-dvh flex-col bg-clinical-sheet text-clinical-ink">
       <a href="#content" onClick={event => {
         event.preventDefault();
         document.getElementById("content")?.focus();
-      }} className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-3">Skip navigation</a>
-      <header className="border-b border-clinical-rule bg-clinical-paper">
-        <div className="bg-clinical-ink text-white">
-          <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-x-5 gap-y-1 px-5 py-3">
-            <a href="#dashboard" className="flex items-center gap-2 font-serif text-2xl font-semibold tracking-tight focus-visible:outline-white">
-              <LibraryBig size={23} aria-hidden /> Medical Opus
+      }} className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-clinical-paper focus:p-3">Skip navigation</a>
+      <header className="sticky top-0 z-30 border-b border-clinical-rule bg-clinical-paper">
+        <div className="bg-clinical-ink text-clinical-paper">
+          <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-x-5 gap-y-2 px-5 py-2.5">
+            <a href="#dashboard" className="flex items-center gap-2.5 font-serif text-xl font-semibold tracking-tight focus-visible:outline-clinical-paper sm:text-2xl">
+              <img src="/opus.svg" alt="" width={26} height={26} className="size-[1.625rem] rounded-sm ring-1 ring-clinical-paper/25" />
+              <span>Medical Opus</span>
             </a>
-            <p className="text-xs">Local academic prototype &middot; Synthetic data only &middot; Clinical assessment disabled</p>
+            <p className="rounded-sm border border-clinical-paper/25 px-2.5 py-1 text-[0.6875rem] font-medium uppercase tracking-wider text-clinical-paper/90">
+              Local academic prototype &middot; Synthetic data only &middot; Assessment disabled
+            </p>
           </div>
         </div>
-        <nav aria-label="Main" className="mx-auto grid max-w-[1600px] grid-cols-2 px-3 sm:flex sm:flex-wrap sm:gap-x-2">
-          {sections.map(([key, label, Icon]) => (
+        <nav aria-label="Main" className="mx-auto grid max-w-[1600px] grid-cols-2 px-3 sm:flex sm:flex-wrap sm:gap-x-1 sm:px-4">
+          {sections.map(([key, label]) => (
             <a key={key} href={"#" + key + (key === "workspace" && lastId ? "/" + lastId : "")}
-              aria-current={section === key ? "page" : undefined}
-              className="flex min-h-11 items-center gap-2 border-b-2 border-transparent px-2 py-2 text-sm font-medium text-clinical-ink-secondary hover:bg-clinical-sheet aria-[current=page]:border-clinical-action aria-[current=page]:text-clinical-action sm:px-3 sm:py-3">
-              <Icon size={16} className="shrink-0" aria-hidden />{label}
+              aria-current={!isLegal && section === key ? "page" : undefined}
+              className="flex min-h-11 items-center whitespace-nowrap border-b-2 border-transparent px-2.5 py-2 text-[0.8125rem] font-medium text-clinical-ink-secondary hover:bg-clinical-sheet hover:text-clinical-ink aria-[current=page]:border-clinical-action aria-[current=page]:bg-clinical-selected/50 aria-[current=page]:font-semibold aria-[current=page]:text-clinical-action sm:px-3.5 sm:py-2.5">
+              {label}
             </a>
           ))}
         </nav>
       </header>
-      <div id="content" tabIndex={-1} className="outline-none">
-        {section === "workspace" ? <LiveEncounter key={id} encounterId={id} />
+      <div id="content" tabIndex={-1} className="flex-1 outline-none">
+        {isLegal ? <PrototypeNotice kind={page} />
+          : section === "workspace" ? <LiveEncounter key={id} encounterId={id} />
           : section === "intake" ? <PatientIntake key={id} id={id} />
           : section === "library" ? <KnowledgeLibrary />
           : section === "fixtures" && id === "lab" && RuleLab
-            ? <Suspense fallback={<p role="status">Loading laboratory...</p>}><RuleLab /></Suspense>
+            ? <Suspense fallback={<RuleLabSkeleton />}><RuleLab /></Suspense>
           : section === "fixtures" ? <FixtureApp />
           : <EncounterIndex key={section} dashboard={section === "dashboard"} />}
       </div>
+      <footer className="border-t border-clinical-rule bg-clinical-paper">
+        <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 py-3 text-xs text-clinical-ink-secondary">
+          <p>Medical Opus &middot; B.Tech academic prototype &middot; Local SQLite only, not for clinical use</p>
+          <nav aria-label="Prototype notices" className="flex flex-wrap items-center gap-x-5 gap-y-1">
+            <a href="#terms" className="font-medium text-clinical-action hover:underline underline-offset-4">Prototype terms</a>
+            <a href="#privacy" className="font-medium text-clinical-action hover:underline underline-offset-4">Privacy &amp; local data</a>
+          </nav>
+        </div>
+      </footer>
     </div>
   );
 }

@@ -17,6 +17,7 @@ interface PatientHeaderProps {
 
 interface ContextFieldProps {
   label: string;
+  className?: string;
   children: ReactNode;
 }
 
@@ -29,11 +30,12 @@ const sexLabels: Record<PatientContext["sex"], string> = {
 
 function ContextField({
   label,
+  className = "",
   children,
 }: ContextFieldProps) {
   return (
-    <div className="min-w-0">
-      <dt className="mb-1 text-xs font-medium text-clinical-ink-muted">
+    <div className={`min-w-0 pr-4 ${className}`}>
+      <dt className="mb-1 text-[0.6875rem] font-semibold uppercase tracking-wider text-clinical-ink-muted">
         {label}
       </dt>
 
@@ -130,21 +132,21 @@ export function PatientHeader({
   return (
     <section
       aria-labelledby="patient-context-heading"
-      className="border-b border-clinical-rule bg-clinical-paper px-5 py-3"
+      className="border-b border-clinical-rule bg-clinical-paper px-5 py-3.5"
     >
       {/* Patient context heading */}
 
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h2
           id="patient-context-heading"
-          className="text-xs font-medium uppercase tracking-wider text-clinical-ink-muted"
+          className="text-[0.6875rem] font-semibold uppercase tracking-widest text-clinical-action"
         >
           Patient context
         </h2>
 
-        <p className="text-xs text-clinical-ink-secondary">
-          Encounter:{" "}
-          <span className="font-medium">
+        <p className="inline-flex items-center gap-1.5 rounded bg-clinical-sunken px-2.5 py-0.5 text-xs text-clinical-ink-secondary">
+          <span>Encounter</span>
+          <span className="font-mono font-semibold text-clinical-ink">
             {encounterId}
           </span>
         </p>
@@ -152,15 +154,15 @@ export function PatientHeader({
 
       {/* Patient identity and clinical context */}
 
-      <dl className="flex flex-wrap items-start gap-x-8 gap-y-4">
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-4 sm:grid-cols-3 lg:flex lg:flex-wrap lg:items-start lg:gap-x-7 lg:divide-x lg:divide-clinical-rule/70">
         <ContextField label="Patient reference">
-          <span className="text-base font-semibold">
+          <span className="font-mono text-sm font-semibold text-clinical-ink">
             {patient.patientRef}
           </span>
         </ContextField>
 
-        <ContextField label="Age / Sex">
-          <span className="clinical-numeric font-medium">
+        <ContextField label="Age / Sex" className="lg:pl-7">
+          <span className="clinical-numeric font-semibold text-clinical-ink">
             {patient.ageYears} years
           </span>
 
@@ -170,19 +172,19 @@ export function PatientHeader({
           </span>
         </ContextField>
 
-        <ContextField label="Pregnancy">
+        <ContextField label="Pregnancy" className="lg:pl-7">
           <FindingStateMark
             state={patient.pregnancy}
           />
         </ContextField>
 
-        <ContextField label="Immunocompromise">
+        <ContextField label="Immunocompromise" className="lg:pl-7">
           <FindingStateMark
             state={patient.immunocompromise}
           />
         </ContextField>
 
-        <ContextField label="Fever duration">
+        <ContextField label="Fever duration" className="lg:pl-7">
           <MeasurementDisplay
             measurement={patient.feverDuration}
           />
@@ -194,6 +196,7 @@ export function PatientHeader({
           <ContextField
             key={vital.vitalId}
             label={vital.label}
+            className="lg:pl-7"
           >
             <MeasurementDisplay
               measurement={vital}

@@ -7,7 +7,7 @@
 
 /* ========================================
    Medical Opus
-   Clinical Design System — Phase 5
+   Clinical Design System, Phase 5
    ======================================== */
 
 @custom-variant dark (&:is(.dark *));
@@ -28,22 +28,22 @@
 
   /* Clinical surfaces */
 
-  --clinical-sheet: #F4F6F5;
-  --clinical-paper: #FFFFFF;
-  --clinical-sunken: #E9EDEC;
+  --clinical-sheet: #F0F2F0;
+  --clinical-paper: #FCFCFA;
+  --clinical-sunken: #E5E8E6;
   --clinical-selected: #DCEBEC;
   --clinical-changed: #E4F0F1;
 
   /* Typography colours */
 
-  --clinical-ink: #17232B;
-  --clinical-ink-secondary: #43545E;
-  --clinical-ink-muted: #56666F;
+  --clinical-ink: #162229;
+  --clinical-ink-secondary: #41525B;
+  --clinical-ink-muted: #566770;
 
   /* Borders and controls */
 
-  --clinical-rule: #C7D0D3;
-  --clinical-control: #6B7C84;
+  --clinical-rule: #C5CEC9;
+  --clinical-control: #62747C;
 
   /* Interactive states */
 
@@ -238,7 +238,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--clinical-ink);
+    outline: 2px solid var(--clinical-action);
     outline-offset: 2px;
   }
 
@@ -249,7 +249,7 @@
 }
 
 /* ========================================
-   Clinical typography utilities
+   Clinical typography and surface utilities
    ======================================== */
 
 @utility clinical-note {
@@ -263,8 +263,27 @@
   font-variant-numeric: tabular-nums;
 }
 
+@utility clinical-surface {
+  background-color: var(--clinical-paper);
+  border: 1px solid var(--clinical-rule);
+  border-radius: var(--radius);
+}
+
+@keyframes clinical-skeleton-pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+.clinical-skeleton {
+  animation: clinical-skeleton-pulse 1.6s ease-in-out infinite;
+}
+
 /* ========================================
-   Accessibility — reduced motion
+   Accessibility, reduced motion
    ======================================== */
 
 @media (prefers-reduced-motion: reduce) {
@@ -279,7 +298,7 @@
 }
 
 @media print {
-  body:has(.intake-report) :is(#root > div > header, #root > div > a, main > header, main > p) {
+  body:has(.intake-report) :is(#root > div > header, #root > div > footer, #root > div > a, main > header, main > p) {
     display: none;
   }
 

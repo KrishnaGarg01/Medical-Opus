@@ -1,10 +1,10 @@
 
 import {
-  ClipboardList,
-  CircleHelp,
-  Info,
-  TriangleAlert,
-} from "lucide-react";
+  GlyphAlertTriangle,
+  GlyphClipboard,
+  GlyphHelp,
+  GlyphInfo,
+} from "@/components/clinical/ClinicalIcons";
 
 import type {
   Screening,
@@ -31,14 +31,14 @@ type ScreeningVisualState =
 const visualConfig = {
   not_started: {
     title: "Danger-sign screening not started",
-    icon: ClipboardList,
+    icon: GlyphClipboard,
     className:
       "border-dashed border-clinical-control bg-clinical-sheet text-clinical-ink",
   },
 
   incomplete: {
     title: "Danger-sign screening incomplete",
-    icon: ClipboardList,
+    icon: GlyphClipboard,
     className:
       "border-dashed border-clinical-control bg-clinical-sheet text-clinical-ink",
   },
@@ -46,28 +46,28 @@ const visualConfig = {
   none_identified: {
     title:
       "No danger signs identified among those screened",
-    icon: ClipboardList,
+    icon: GlyphClipboard,
     className:
       "border-clinical-rule bg-clinical-sunken text-clinical-ink",
   },
 
   undetermined: {
     title: "Screening outcome undetermined",
-    icon: CircleHelp,
+    icon: GlyphHelp,
     className:
       "border-clinical-unsure bg-clinical-unsure-tint text-clinical-unsure",
   },
 
   danger_present: {
     title: "Danger sign identified",
-    icon: TriangleAlert,
+    icon: GlyphAlertTriangle,
     className:
-      "border-clinical-alarm-deep bg-clinical-alarm text-white",
+      "border-clinical-alarm-deep bg-clinical-alarm text-clinical-paper",
   },
 
   not_applied: {
     title: "Danger-sign screening not performed",
-    icon: Info,
+    icon: GlyphInfo,
     className:
       "border-clinical-control bg-clinical-paper text-clinical-ink",
   },
@@ -149,16 +149,26 @@ export function DangerSignStrip({
       {/* Screening identity and progress */}
 
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
-        <div className="flex min-w-0 items-start gap-2.5">
-          <StateIcon
-            className="mt-0.5 size-5 shrink-0"
-            aria-hidden="true"
-          />
+        <div className="flex min-w-0 items-start gap-3">
+          <span
+            className={cn(
+              "inline-flex size-7 shrink-0 items-center justify-center rounded-sm",
+              visualState === "danger_present"
+                ? "bg-clinical-paper/15"
+                : visualState === "undetermined"
+                  ? "bg-clinical-unsure/10"
+                  : "bg-clinical-paper/80 ring-1 ring-clinical-rule/60",
+            )}
+          >
+            <StateIcon
+              className="size-4"
+            />
+          </span>
 
           <h2
             id="danger-sign-strip-heading"
             className={cn(
-              "font-semibold",
+              "self-center font-semibold",
               visualState === "danger_present"
                 ? "text-lg leading-6"
                 : "text-sm leading-5",
@@ -169,7 +179,14 @@ export function DangerSignStrip({
         </div>
 
         {screening.applicability === "applied" && (
-          <p className="text-xs font-medium">
+          <p className={cn(
+            "rounded-sm px-2.5 py-0.5 text-xs font-semibold",
+            visualState === "danger_present"
+              ? "bg-clinical-paper/15 text-clinical-paper"
+              : visualState === "undetermined"
+                ? "bg-clinical-unsure/10 text-clinical-unsure"
+                : "border border-clinical-rule bg-clinical-paper/80 text-clinical-ink-secondary",
+          )}>
             Screening progress:{" "}
             {progressLabels[screening.progress]}
           </p>
@@ -178,7 +195,7 @@ export function DangerSignStrip({
 
       {/* Snapshot-supplied screening message */}
 
-      <div className="mt-2 space-y-2 pl-[1.875rem]">
+      <div className="mt-2 space-y-2 pl-10">
         <p className="text-sm leading-relaxed">
           {screening.message}
         </p>

@@ -16,29 +16,36 @@ interface EncounterWorkspaceProps {
 interface WorkspaceColumnProps {
   id: string;
   title: string;
+  badge?: string;
   children: ReactNode;
 }
 
 function WorkspaceColumn({
   id,
   title,
+  badge,
   children,
 }: WorkspaceColumnProps) {
   return (
     <section
       aria-labelledby={`${id}-heading`}
-      className="min-w-0 bg-clinical-paper"
+      className="flex min-w-0 flex-col bg-clinical-paper"
     >
-      <header className="border-b border-clinical-rule px-5 py-4">
+      <header className="flex items-center justify-between gap-2 border-b border-clinical-rule bg-clinical-sunken/40 px-5 py-3.5">
         <h2
           id={`${id}-heading`}
-          className="text-[0.9375rem] font-semibold"
+          className="text-xs font-semibold uppercase tracking-wider text-clinical-ink"
         >
           {title}
         </h2>
+        {badge && (
+          <span className="clinical-numeric rounded-sm border border-clinical-rule bg-clinical-paper px-2 py-0.5 text-[0.6875rem] font-semibold text-clinical-ink-secondary">
+            {badge}
+          </span>
+        )}
       </header>
 
-      <div className="p-5">{children}</div>
+      <div className="flex-1 p-5">{children}</div>
     </section>
   );
 }
@@ -62,11 +69,11 @@ export function EncounterWorkspace({
 
 
   return (
-    <div className="flex min-h-dvh flex-col bg-clinical-sheet text-clinical-ink">
+    <div className="flex flex-1 flex-col bg-clinical-sheet text-clinical-ink">
       <h1 className="sr-only">{onCommand ? "Synthetic encounter workspace" : "Development scenarios"}</h1>
       {/* Persistent prototype notice */}
 
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-clinical-rule bg-clinical-sunken px-5 py-2 text-xs font-medium">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-clinical-rule bg-clinical-sunken px-5 py-2 text-xs font-medium text-clinical-ink-secondary">
         <span>
           {snapshot.dataOrigin === "sample"
             ? "Synthetic data only"
@@ -74,9 +81,11 @@ export function EncounterWorkspace({
           {" · "}Not for clinical use
         </span>
 
-        <span>
+        <span className="capitalize">
           Knowledge review:{" "}
-          {provenance.reviewStatus.replaceAll("_", " ")}
+          <strong className="font-semibold text-clinical-ink">
+            {provenance.reviewStatus.replaceAll("_", " ")}
+          </strong>
         </span>
       </div>
 
@@ -108,6 +117,7 @@ export function EncounterWorkspace({
         <WorkspaceColumn
           id="case-record"
           title="Case record"
+          badge={`${snapshot.recordedFindings.length} recorded`}
         >
           <CaseRecord snapshot={snapshot} />
         </WorkspaceColumn>
@@ -115,6 +125,7 @@ export function EncounterWorkspace({
         <WorkspaceColumn
           id="current-question"
           title="Current question"
+          badge={interview.state === "question_pending" ? "Pending" : undefined}
         >
           <NextQuestion snapshot={snapshot} onCommand={onCommand} commandBusy={commandBusy} />
         </WorkspaceColumn>
@@ -122,6 +133,7 @@ export function EncounterWorkspace({
         <WorkspaceColumn
           id="clinical-assessment"
           title="Synthetic assessment"
+          badge={`${snapshot.conditions.length} evaluated · ${snapshot.notAssessed.length} unassessed`}
         >
           <DifferentialList snapshot={snapshot} />
 
@@ -134,19 +146,19 @@ export function EncounterWorkspace({
       {/* Assessment provenance */}
 
       <footer className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-clinical-rule bg-clinical-sunken px-5 py-3 text-xs text-clinical-ink-secondary">
-        <span>
+        <span className="font-mono">
           Knowledge release: {provenance.knowledgeReleaseId}
         </span>
 
-        <span>
+        <span className="font-mono">
           Engine: {provenance.engineVersion}
         </span>
 
-        <span>
+        <span className="font-mono">
           Contract: {snapshot.contractVersion}
         </span>
 
-        <span className="clinical-numeric">
+        <span className="clinical-numeric rounded bg-clinical-paper px-2 py-0.5 font-mono font-medium text-clinical-ink border border-clinical-rule">
           Revision: {revision}
         </span>
       </footer>

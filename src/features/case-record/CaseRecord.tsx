@@ -32,12 +32,17 @@ export function CaseRecord({ snapshot }: CaseRecordProps) {
   return (
     <div className="min-w-0">
       {/* Danger-sign screening record */}
-      <section aria-labelledby="case-screening-heading">
+      <section aria-labelledby="case-screening-heading" className="overflow-hidden rounded border border-clinical-rule bg-clinical-paper">
         <h3
           id="case-screening-heading"
-          className="border-b border-clinical-rule bg-clinical-sheet px-4 py-3 text-xs font-semibold uppercase tracking-wider text-clinical-ink-secondary"
+          className="flex items-center justify-between border-b border-clinical-rule bg-clinical-sheet px-4 py-2.5 text-[0.7rem] font-semibold uppercase tracking-wider text-clinical-ink-secondary"
         >
-          Danger-sign screening
+          <span>Danger-sign screening</span>
+          {screening.applicability === "applied" && (
+            <span className="clinical-numeric font-mono text-[0.6875rem] text-clinical-ink-muted">
+              {screening.signs.length}
+            </span>
+          )}
         </h3>
 
         {screening.applicability === "not_applied" ? (
@@ -59,10 +64,10 @@ export function CaseRecord({ snapshot }: CaseRecordProps) {
             {screening.signs.map((sign) => (
               <li
                 key={sign.findingId}
-                className={`border-b border-clinical-rule px-4 py-3 ${
+                className={`px-4 py-3 ${
                   sign.state === "present"
-                    ? "border-l-4 border-l-clinical-alarm bg-clinical-alarm-tint"
-                    : ""
+                    ? "m-2 rounded-sm border border-clinical-alarm bg-clinical-alarm-tint"
+                    : "border-b border-clinical-rule last:border-b-0"
                 }`}
               >
                 <p
@@ -85,13 +90,16 @@ export function CaseRecord({ snapshot }: CaseRecordProps) {
       {/* Recorded clinical findings */}
       <section
         aria-labelledby="case-findings-heading"
-        className="mt-5"
+        className="mt-5 overflow-hidden rounded border border-clinical-rule bg-clinical-paper"
       >
         <h3
           id="case-findings-heading"
-          className="border-y border-clinical-rule bg-clinical-sheet px-4 py-3 text-xs font-semibold uppercase tracking-wider text-clinical-ink-secondary"
+          className="flex items-center justify-between border-b border-clinical-rule bg-clinical-sheet px-4 py-2.5 text-[0.7rem] font-semibold uppercase tracking-wider text-clinical-ink-secondary"
         >
-          Recorded findings
+          <span>Recorded findings</span>
+          <span className="clinical-numeric font-mono text-[0.6875rem] text-clinical-ink-muted">
+            {recordedFindings.length}
+          </span>
         </h3>
 
         {recordedFindings.length === 0 ? (

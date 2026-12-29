@@ -69,13 +69,17 @@ function QuestionForm({
         : null
       : answer;
 
-  const optionClass = (selected: boolean) =>
+  const optionClass = (selected: boolean, isUnknown = false) =>
     `flex min-h-12 w-full cursor-pointer items-center
     gap-3 rounded-sm border px-4 py-3 text-left
     text-sm font-medium ${
       selected
-        ? "border-clinical-action bg-clinical-selected"
-        : "border-clinical-control bg-clinical-paper hover:bg-clinical-sheet"
+        ? isUnknown
+          ? "border-clinical-unsure bg-clinical-unsure-tint text-clinical-unsure"
+          : "border-clinical-action bg-clinical-selected text-clinical-ink"
+        : isUnknown
+          ? "border-dashed border-clinical-control bg-clinical-paper text-clinical-ink-secondary hover:border-clinical-unsure hover:bg-clinical-unsure-tint/45"
+          : "border-clinical-control bg-clinical-paper hover:border-clinical-action hover:bg-clinical-sheet"
     }`;
 
   function previewAnswer(value: QuestionAnswer) {
@@ -111,21 +115,21 @@ function QuestionForm({
     >
       {/* Question purpose and prompt */}
       <div className="space-y-3">
-        <p className="text-xs font-semibold uppercase tracking-wider text-clinical-action">
+        <p className="inline-flex rounded bg-clinical-selected px-2.5 py-0.5 text-[0.7rem] font-semibold uppercase tracking-wider text-clinical-action">
           {purposeLabels[question.purpose]}
         </p>
 
         <h3
           id="current-question-prompt"
-          className="break-words text-[1.375rem] font-medium leading-[1.875rem] text-clinical-ink"
+          className="break-words font-serif text-[1.4375rem] font-semibold leading-8 tracking-tight text-clinical-ink"
         >
           {question.prompt}
         </h3>
       </div>
 
       {/* Explanation supplied by the snapshot */}
-      <div className="space-y-2 border-l-2 border-clinical-action bg-clinical-sheet px-4 py-3">
-        <p className="text-xs font-semibold uppercase tracking-wider text-clinical-ink-secondary">
+      <div className="space-y-1.5 rounded-sm border border-clinical-rule bg-clinical-sheet px-4 py-3">
+        <p className="text-[0.7rem] font-semibold uppercase tracking-wider text-clinical-ink-secondary">
           Why this question?
         </p>
 
@@ -233,6 +237,7 @@ function QuestionForm({
         <label
           className={optionClass(
             answer?.type === "unknown",
+            true,
           )}
         >
           <input
@@ -271,7 +276,7 @@ function QuestionForm({
         <button
           type="submit"
           disabled={!selectedAnswer || commandBusy}
-          className="ml-auto min-h-12 rounded-sm bg-clinical-action px-5 py-3 text-sm font-medium text-white hover:bg-clinical-action-hover disabled:cursor-not-allowed disabled:opacity-50"
+          className="ml-auto min-h-11 rounded-sm bg-clinical-action px-5 py-2.5 text-sm font-semibold text-clinical-paper hover:bg-clinical-action-hover disabled:cursor-not-allowed disabled:opacity-50"
         >
           {commandBusy ? "Saving…" : onCommand ? "Record answer" : "Preview answer"}
         </button>
@@ -376,7 +381,7 @@ export function NextQuestion({
   return (
     <div className="space-y-4">
       {differentialGate.state === "paused" && (
-        <div className="border-l-2 border-clinical-alarm bg-clinical-alarm-tint px-4 py-3">
+        <div className="rounded-sm border border-clinical-alarm bg-clinical-alarm-tint px-4 py-3">
           <p className="text-sm font-medium text-clinical-alarm-deep">
             Differential assessment paused
           </p>
