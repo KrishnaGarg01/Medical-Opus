@@ -31,7 +31,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       signal: init?.signal ?? AbortSignal.timeout(12000),
     });
   } catch {
-    throw new Error("Cannot reach the local backend. Start FastAPI on port 8000 and retry.");
+    throw new Error("Cannot reach the local backend. Check that FastAPI is running.");
   }
   if (!response.ok) {
     const body = await response.json().catch(() => null) as { detail?: unknown } | null;

@@ -1,5 +1,7 @@
 
-import { useState } from "react";
+import { BookOpen, ClipboardList, FolderOpen, LayoutDashboard, LibraryBig, FlaskConical } from "lucide-react";
+import { EncounterIndex } from "@/features/encounter/EncounterIndex";
+import { useEffect, useState } from "react";
 import { KnowledgeLibrary } from "@/features/knowledge/KnowledgeLibrary";
 import { LiveEncounter } from "@/features/encounter/LiveEncounter";
 
@@ -249,21 +251,67 @@ function FixtureApp() {
   );
 }
 
+const sections = [
+  ["dashboard", "Dashboard", LayoutDashboard],
+  ["workspace", "Encounter workspace", ClipboardList],
+  ["saved", "Saved encounters", FolderOpen],
+  ["library", "Clinical Knowledge Library", BookOpen],
+  ["fixtures", "Development scenarios", FlaskConical],
+] as const;
+
 function App() {
-  const [mode, setMode] = useState<"connected" | "fixtures" | "library">("connected");
-  const modeClass = (selected: boolean) =>
-    `min-h-10 rounded-sm px-4 py-2 text-sm font-medium ${selected
-      ? "bg-clinical-action text-white"
-      : "border border-clinical-control bg-clinical-paper text-clinical-ink"}`;
+  const [hash, setHash] = useState(location.hash);
+  const [page, id] = hash.slice(1).split("/");
+  const [section, title] = sections.find(([key]) => key === page) ?? sections[0];
+  const [lastId, setLastId] = useState(section === "workspace" ? id : undefined);
+
+  useEffect(() => {
+    function navigate() {
+      setHash(location.hash);
+      const [, encounterId] = location.hash.match(/^#workspace\/([^/]+)/) ?? [];
+      if (encounterId) setLastId(encounterId);
+      document.getElementById("content")?.focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    }
+    window.addEventListener("hashchange", navigate);
+    return () => window.removeEventListener("hashchange", navigate);
+  }, []);
+
+  useEffect(() => {
+    document.title = title + " | Medical Opus";
+  }, [title]);
+
   return (
-    <div>
-      <nav aria-label="Prototype mode" className="flex flex-wrap items-center gap-2 border-b border-clinical-rule bg-clinical-sunken px-5 py-2">
-        <button type="button" aria-pressed={mode === "connected"} className={modeClass(mode === "connected")} onClick={() => setMode("connected")}>Connected demo</button>
-        <button type="button" aria-pressed={mode === "fixtures"} className={modeClass(mode === "fixtures")} onClick={() => setMode("fixtures")}>UI test scenarios (20)</button>
-        <button type="button" aria-pressed={mode === "library"} className={modeClass(mode === "library")} onClick={() => setMode("library")}>Clinical Knowledge Library</button>
-        <span className="ml-auto text-xs text-clinical-ink-secondary">Synthetic data only · Not for clinical use</span>
-      </nav>
-      {mode === "connected" ? <LiveEncounter /> : mode === "library" ? <KnowledgeLibrary /> : <FixtureApp />}
+    <div className="min-h-dvh bg-clinical-sheet text-clinical-ink">
+      <a href="#content" onClick={event => {
+        event.preventDefault();
+        document.getElementById("content")?.focus();
+      }} className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-3">Skip navigation</a>
+      <header className="border-b border-clinical-rule bg-clinical-paper">
+        <div className="bg-clinical-ink text-white">
+          <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-x-5 gap-y-1 px-5 py-3">
+            <a href="#dashboard" className="flex items-center gap-2 font-serif text-2xl font-semibold tracking-tight focus-visible:outline-white">
+              <LibraryBig size={23} aria-hidden /> Medical Opus
+            </a>
+            <p className="text-xs">Local academic prototype &middot; Synthetic data only &middot; Clinical assessment disabled</p>
+          </div>
+        </div>
+        <nav aria-label="Main" className="mx-auto grid max-w-[1600px] grid-cols-2 px-3 sm:flex sm:flex-wrap sm:gap-x-2">
+          {sections.map(([key, label, Icon]) => (
+            <a key={key} href={"#" + key + (key === "workspace" && lastId ? "/" + lastId : "")}
+              aria-current={section === key ? "page" : undefined}
+              className="flex min-h-11 items-center gap-2 border-b-2 border-transparent px-2 py-2 text-sm font-medium text-clinical-ink-secondary hover:bg-clinical-sheet aria-[current=page]:border-clinical-action aria-[current=page]:text-clinical-action sm:px-3 sm:py-3">
+              <Icon size={16} className="shrink-0" aria-hidden />{label}
+            </a>
+          ))}
+        </nav>
+      </header>
+      <div id="content" tabIndex={-1} className="outline-none">
+        {section === "workspace" ? <LiveEncounter key={id} encounterId={id} />
+          : section === "library" ? <KnowledgeLibrary />
+          : section === "fixtures" ? <FixtureApp />
+          : <EncounterIndex key={section} dashboard={section === "dashboard"} />}
+      </div>
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api, type AuditEvent, type EncounterPreset, type EncounterSummary } from "@/lib/api/client";
+import { api, type AuditEvent, type EncounterPreset } from "@/lib/api/client";
 import type { AssessmentSnapshot, EncounterCommand } from "@/contracts/assessment";
 import { EncounterWorkspace } from "./EncounterWorkspace";
 
@@ -10,51 +10,56 @@ function errorMessage(error: unknown) {
   return error instanceof Error ? error.message : "Request unsuccessful.";
 }
 
-export function LiveEncounter() {
+export function LiveEncounter({ encounterId }: { encounterId?: string }) {
   const [snapshot, setSnapshot] = useState<AssessmentSnapshot | null>(null);
-  const [encounters, setEncounters] = useState<EncounterSummary[]>([]);
+
   const [history, setHistory] = useState<AuditEvent[]>([]);
   const [online, setOnline] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(true);
   const [error, setError] = useState("");
   const [historyOpen, setHistoryOpen] = useState(false);
 
-  useEffect(() => {
-    let cancelled = false;
-    Promise.all([api.health(), api.list()]).then(([, items]) => {
-      if (!cancelled) { setOnline(true); setEncounters(items); }
-    }).catch((e: unknown) => {
-      if (!cancelled) { setOnline(false); setError(errorMessage(e)); }
-    });
-    return () => { cancelled = true; };
-  }, []);
+  const [attempt, setAttempt] = useState(0);
 
-  async function refresh() {
-    setBusy(true); setError("");
-    try {
-      await api.health();
-      setOnline(true);
-      setEncounters(await api.list());
-      if (snapshot) {
-        setSnapshot(await api.get(snapshot.encounterId));
-        setHistory(await api.history(snapshot.encounterId));
-      }
-    } catch (e) {
-      setOnline(false);
-      setError(errorMessage(e));
-    } finally { setBusy(false); }
+  function refresh() {
+    setBusy(true);
+    setError("");
+    setAttempt(n => n + 1);
   }
 
-  async function loadEncounter(presetOrId: EncounterPreset | string, create: boolean) {
-    setBusy(true); setError("");
+  useEffect(() => {
+    let cancelled = false;
+    async function initialize() {
+      let connected = false;
+      try {
+        await api.health();
+        connected = true;
+        if (cancelled) return;
+        setOnline(true);
+        if (encounterId) {
+          const next = await api.get(encounterId);
+          if (cancelled) return;
+          setSnapshot(next);
+          const events = await api.history(encounterId);
+          if (!cancelled) setHistory(events);
+        }
+      } catch (e) {
+        if (!cancelled) { setOnline(connected); setError(errorMessage(e)); }
+      } finally {
+        if (!cancelled) setBusy(false);
+      }
+    }
+    void initialize();
+    return () => { cancelled = true; };
+  }, [encounterId, attempt]);
+
+  async function create(preset: EncounterPreset) {
+    setBusy(true);
+    setError("");
+    const route = location.hash;
     try {
-      const next = create ? await api.create(presetOrId as EncounterPreset) : await api.get(presetOrId);
-      setSnapshot(next);
-      setOnline(true);
-      setHistory([]);
-      setHistoryOpen(false);
-      setEncounters(await api.list());
-      setHistory(await api.history(next.encounterId));
+      const next = await api.create(preset);
+      if (route === location.hash) location.hash = "workspace/" + next.encounterId;
     } catch (e) { setError(errorMessage(e)); }
     finally { setBusy(false); }
   }
@@ -67,7 +72,6 @@ export function LiveEncounter() {
       setOnline(true);
       setHistory([]);
       setHistory(await api.history(next.encounterId));
-      setEncounters(await api.list());
     } catch (e) { setError(errorMessage(e)); }
     finally { setBusy(false); }
   }
@@ -77,24 +81,18 @@ export function LiveEncounter() {
       <section aria-label="Connected demo controls" className="border-b border-clinical-rule bg-clinical-paper px-5 py-4">
         <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-sm font-semibold">Persistent synthetic encounters</p>
+            <p className="text-sm font-semibold">Synthetic encounter workspace</p>
             <p role="status" className="text-xs text-clinical-ink-secondary">
               {online ? "Local FastAPI connected · SQLite persistence" : "Local API not confirmed"} · No real patient information
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <button className={primary} type="button" disabled={busy} onClick={() => void loadEncounter("standard", true)}>New synthetic encounter</button>
-            <button className={button} type="button" disabled={busy} onClick={() => void loadEncounter("outside_scope", true)}>Outside-scope demo</button>
-            <button className={button} type="button" disabled={busy} onClick={() => void refresh()}>{busy ? "Working…" : "Refresh backend"}</button>
+            <button className={primary} type="button" disabled={busy} onClick={() => void create("standard")}>New synthetic encounter</button>
+            <button className={button} type="button" disabled={busy} onClick={() => void create("outside_scope")}>Outside-scope demo</button>
+            <button className={button} type="button" disabled={busy} onClick={refresh}>{busy ? "Working…" : "Refresh backend"}</button>
             {snapshot && <button className={button} type="button" aria-expanded={historyOpen} disabled={busy} onClick={() => setHistoryOpen(!historyOpen)}>{historyOpen ? "Hide" : "Show"} audit history</button>}
           </div>
-          <label className="flex flex-wrap items-center gap-2 text-sm">
-            Open saved encounter
-            <select className="min-h-10 rounded-sm border border-clinical-control bg-clinical-paper px-2 text-sm" value={snapshot?.encounterId ?? ""} disabled={busy} onChange={(e) => { if (e.target.value) void loadEncounter(e.target.value, false); }}>
-              <option value="">Select a saved encounter</option>
-              {encounters.map(item => <option key={item.encounterId} value={item.encounterId}>{item.encounterId.slice(-8)} · Rev {item.revision} · {item.preset === "standard" ? "Standard" : "Outside scope"}</option>)}
-            </select>
-          </label>
+          <a className="text-sm font-medium text-clinical-action underline" href="#saved">Open saved encounter</a>
         </div>
         {error && <p role="alert" className="mt-3 rounded-sm border border-clinical-alarm bg-clinical-alarm-tint px-3 py-2 text-sm">{error}</p>}
       </section>
@@ -120,12 +118,17 @@ export function LiveEncounter() {
           )}
           <EncounterWorkspace key={snapshot.encounterId} snapshot={snapshot} onCommand={submit} commandBusy={busy} />
         </>
+      ) : encounterId ? (
+        <main className="mx-auto max-w-4xl px-6 py-16">
+          <h1 className="font-serif text-3xl">Encounter workspace</h1>
+          <p className="mt-3" role="status">{busy ? "Opening saved encounter..." : "Encounter unavailable. Refresh or choose another saved encounter."}</p>
+        </main>
       ) : (
         <main className="mx-auto max-w-4xl px-6 py-16">
-          <h1 className="text-4xl font-semibold">Medical Opus</h1>
-          <p className="mt-4 max-w-xl text-lg text-clinical-ink-secondary">Create a fictional encounter to demonstrate the real API, rule processing and persistent assessment history.</p>
-          <p className="mt-6 border-l-4 border-clinical-action bg-clinical-paper p-4 text-sm">Academic prototype only. The eight clinical pathways are planned and unassessed; the demonstration engine uses fictional signs and conditions.</p>
-          <button className={primary + " mt-6"} type="button" disabled={busy} onClick={() => void loadEncounter("standard", true)}>Start synthetic encounter</button>
+          <h1 className="font-serif text-4xl font-semibold">Encounter workspace</h1>
+          <p className="mt-4 max-w-xl text-lg text-clinical-ink-secondary">Start a synthetic case or open a saved encounter to continue its interview and review the audit history.</p>
+          <p className="mt-6 border-l-4 border-clinical-action bg-clinical-paper p-4 text-sm">Academic prototype only. Clinical knowledge is draft and disabled; the demonstration engine uses fictional signs and conditions.</p>
+          <button className={primary + " mt-6"} type="button" disabled={busy} onClick={() => void create("standard")}>Start synthetic encounter</button>
         </main>
       )}
     </div>

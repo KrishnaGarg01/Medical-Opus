@@ -63,24 +63,6 @@ export function EncounterWorkspace({
 
   return (
     <div className="flex min-h-dvh flex-col bg-clinical-sheet text-clinical-ink">
-      {/* Application identity */}
-
-      <header className="flex flex-wrap items-center justify-between gap-3 bg-clinical-ink px-5 py-3 text-white">
-        <div className="flex items-baseline gap-3">
-          <h1 className="text-lg font-semibold tracking-tight">
-            Medical Opus
-          </h1>
-
-          <span className="text-xs">
-            Encounter workspace
-          </span>
-        </div>
-
-        <span className="text-xs font-medium">
-          Development prototype
-        </span>
-      </header>
-
       {/* Persistent prototype notice */}
 
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-clinical-rule bg-clinical-sunken px-5 py-2 text-xs font-medium">

@@ -41,6 +41,10 @@ export function KnowledgeLibrary() {
   const citation = ({ sourceId, locator }: { sourceId: string; locator: string }) => {
     const index = pack.sources.findIndex(s => s.sourceId === sourceId);
     return <a key={sourceId + locator} href={"#source-" + sourceId}
+      onClick={event => {
+        event.preventDefault();
+        document.getElementById("source-" + sourceId)?.focus();
+      }}
       className="text-xs text-clinical-action underline underline-offset-2">
       [{index + 1}] {pack.sources[index]?.publisher} &middot; {locator}
     </a>;
@@ -119,7 +123,7 @@ export function KnowledgeLibrary() {
             })}
             <h3 className="mt-8 text-lg font-semibold">Source references ({pack.sources.length})</h3>
             {!pack.sources.length && <p>No sources linked yet.</p>}
-            {pack.sources.map((s, i) => <div key={s.sourceId} id={"source-" + s.sourceId} className="mt-4 scroll-mt-6 target:bg-clinical-sunken">
+            {pack.sources.map((s, i) => <div key={s.sourceId} tabIndex={-1} id={"source-" + s.sourceId} className="mt-4 scroll-mt-6 focus:bg-clinical-sunken">
               <p className="text-xs font-medium">[{i + 1}] {s.publisher} &middot; {s.edition}</p>
               {s.url ? <a className="font-medium text-clinical-action underline" href={s.url} target="_blank" rel="noreferrer">
                 {s.title} <ExternalLink className="inline" size={13} />
