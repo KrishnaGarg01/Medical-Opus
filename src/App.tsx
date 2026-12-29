@@ -2,7 +2,7 @@
 import { PatientIntake } from "@/features/intake/PatientIntake";
 import { UserRoundPlus, BookOpen, ClipboardList, FolderOpen, LayoutDashboard, LibraryBig, FlaskConical } from "lucide-react";
 import { EncounterIndex } from "@/features/encounter/EncounterIndex";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { KnowledgeLibrary } from "@/features/knowledge/KnowledgeLibrary";
 import { LiveEncounter } from "@/features/encounter/LiveEncounter";
 
@@ -178,6 +178,8 @@ const scenarios = scenarioGroups.flatMap(
   (group) => group.scenarios,
 );
 
+const RuleLab = import.meta.env.DEV ? lazy(() => import("@/features/RuleLab")) : null;
+
 function FixtureApp() {
   const [scenarioId, setScenarioId] =
     useState("not-screened");
@@ -239,6 +241,9 @@ function FixtureApp() {
           </select>
         </div>
 
+        {RuleLab && <a href="#fixtures/lab" className="inline-flex min-h-11 items-center gap-2 rounded-sm border border-clinical-control bg-clinical-paper px-3 text-sm font-semibold text-clinical-action">
+          <FlaskConical size={16} /> Rule Validation Laboratory
+        </a>}
         <p className="text-xs text-clinical-ink-secondary">
           {scenarios.length} synthetic scenarios available
         </p>
@@ -312,6 +317,8 @@ function App() {
         {section === "workspace" ? <LiveEncounter key={id} encounterId={id} />
           : section === "intake" ? <PatientIntake key={id} id={id} />
           : section === "library" ? <KnowledgeLibrary />
+          : section === "fixtures" && id === "lab" && RuleLab
+            ? <Suspense fallback={<p role="status">Loading laboratory...</p>}><RuleLab /></Suspense>
           : section === "fixtures" ? <FixtureApp />
           : <EncounterIndex key={section} dashboard={section === "dashboard"} />}
       </div>

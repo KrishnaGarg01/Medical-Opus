@@ -105,6 +105,23 @@ npm.cmd run dev -- --host 127.0.0.1 --port 5173 --strictPort
    interview, missing evidence and defensive display states. Preview commands
    do not write to SQLite.
 
+### Rule Validation Laboratory
+
+With the Python launcher running, open **Development scenarios** and select
+**Rule Validation Laboratory**. Only the launcher opts into the development
+API. Running the default FastAPI app directly omits the two lab routes.
+The production frontend bundle excludes the lab.
+
+- Run Arc with the initial inputs to show unresolved applicability. Set Frame to
+  absent to see why criteria are skipped outside scope.
+- Set Frame and Circle to present. Leave Stripe and Star unassessed, then set
+  Star to present. Compare the group outcome with the unresolved Stripe input.
+- Inspect the JSON and trace, switch to Orbit to try OR, then run Echo to
+  demonstrate a refused request (HTTP 403). No data is saved.
+
+See [Rule execution and release governance](RULE_FRAMEWORK.md) for the logic,
+integrity checks, future integration requirements and limitations.
+
 ## Architecture and implemented scope
 
 - **Frontend** - React, TypeScript, Vite and Tailwind CSS. The UI renders
@@ -147,6 +164,8 @@ npm.cmd run dev -- --host 127.0.0.1 --port 5173 --strictPort
 | GET | `/api/intakes/{id}` | Profile, questionnaire, observations and revision history |
 | GET | `/api/intakes/{id}/review` | Read-only, revision-specific pack mappings and original sources |
 | POST | `/api/intakes/{id}/observations` | Save, correct or clear a revision-checked answer |
+| GET | `/api/dev/rule-lab` | Development only, pinned fictional fixture definitions |
+| POST | `/api/dev/rule-lab/evaluate` | Development only, evaluate a declared lab fixture |
 | GET | `/api/health` | Synthetic mode, database and engine metadata |
 | GET | `/api/catalogue` | Condition names and review status |
 | GET | `/api/clinical-knowledge` | Read-only pack definitions and references |

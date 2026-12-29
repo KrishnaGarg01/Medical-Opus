@@ -5,6 +5,7 @@ from unittest.mock import patch
 from pydantic import ValidationError
 
 from backend.app import engine
+from backend.app.rule_evaluator import DisabledClinicalProvider
 from backend.app.clinical_packs import Release, load_release
 
 
@@ -135,6 +136,38 @@ class PackTests(unittest.TestCase):
         self.assertRaises(ValidationError, self.parse)
         self.rule.update(reviewStatus="approved", approval=approval)
         self.assertEqual(self.parse().packs[0].reviewStatus, "approved")
+
+    def test_grouped_rule_governance_and_disabled_provider(self):
+        # Schema-only values for the existing test-only pack. No reviewer is authenticated.
+        self.pack["findings"].append({**self.pack["findings"][0], "findingId": "test-scope"})
+        self.rule["criteria"] = dict(operator="OR", criteria=self.rule["allOf"])
+        self.assertRaises(ValidationError, self.parse)
+        del self.rule["allOf"]
+        self.rule["appliesWhen"] = dict(operator="AND",
+                                        criteria=[dict(findingId="test-scope", state="present")])
+        provider = DisabledClinicalProvider()
+        with self.assertRaisesRegex(PermissionError, "unapproved"):
+            provider.evaluate(self.parse(), "test-only", "test-rule", {})
+
+        for fid in ("test-input", "undeclared"):
+            with patch.dict(self.rule["appliesWhen"]["criteria"][0], findingId=fid):
+                self.assertRaises(ValidationError, self.parse)
+        with patch.dict(self.rule, sourceIds=["missing"]):
+            self.assertRaises(ValidationError, self.parse)
+
+        approval = dict(reviewerRef="test-only", approvedAt="2026-01-01T00:00:00Z")
+        self.pack.update(reviewStatus="approved", approval=approval)
+        checks = self.pack["validation"]["requirements"]
+        self.pack["validation"]["reports"] = {k: "fixture-" + k for k in checks}
+        self.rule.update(reviewStatus="approved", approval=approval)
+        self.assertRaises(ValidationError, self.parse)
+        self.rule["reports"] = self.pack["validation"]["reports"].copy()
+        with patch.dict(self.rule, appliesWhen=None):
+            self.assertRaises(ValidationError, self.parse)
+        with patch.dict(self.rule["reports"], independent_validation=" "):
+            self.assertRaises(ValidationError, self.parse)
+        with self.assertRaisesRegex(PermissionError, "disabled"):
+            provider.evaluate(self.parse(), "test-only", "test-rule", {"test-input": "present"})
 
     def test_populated_draft_is_catalogue_only(self):
         state = engine.new_state("standard")

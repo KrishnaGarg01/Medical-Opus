@@ -1,4 +1,6 @@
 """Authoring schema only. No clinical execution or release authorization."""
+import hashlib
+import json
 from pathlib import Path
 from typing import Annotated, Literal
 
@@ -99,14 +101,47 @@ class Criterion(Definition):
     state: Literal["present", "absent"]
 
 
+class Group(Definition):
+    operator: Literal["AND", "OR"]
+    criteria: list["Criterion | Group"] = Field(min_length=1)
+
+    def leaves(self):
+        for child in self.criteria:
+            if isinstance(child, Criterion):
+                yield child
+            else:
+                yield from child.leaves()
+
+    @model_validator(mode="after")
+    def check_inputs(self):
+        # The current grammar deliberately permits one test per finding per tree.
+        unique((c.findingId for c in self.leaves()), "criterion")
+        return self
+
+
 class Rule(Reviewed):
     ruleId: Id
     ruleVersion: Version
     applicability: Applicability
-    allOf: list[Criterion] = Field(min_length=1)
+    allOf: list[Criterion] | None = Field(default=None, min_length=1)
+    criteria: Group | None = None
+    appliesWhen: Group | None = None
+    reports: dict[Check, Text] = Field(default_factory=dict)
     effect: Literal["supporting", "contradicting", "danger_sign"]
     explanation: Text
     sourceIds: list[Id] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def check_structure(self):
+        if (self.criteria is None) == (self.allOf is None):
+            raise ValueError("Specify exactly one criteria tree or legacy allOf list")
+        if self.appliesWhen and self.input_ids() & {c.findingId for c in self.appliesWhen.leaves()}:
+            raise ValueError("Scope and evidence inputs must be distinct")
+        return self
+
+    def input_ids(self):
+        leaves = self.criteria.leaves() if self.criteria else self.allOf
+        return unique((c.findingId for c in leaves), "criterion")
 
 
 class Pack(Reviewed):
@@ -138,7 +173,9 @@ class Pack(Reviewed):
             if warning != (question.purpose == "danger_sign") or (warning and question.skippable):
                 raise ValueError(f"Inconsistent warning question {question.questionId}")
         for rule in self.rules:
-            inputs = unique((c.findingId for c in rule.allOf), "criterion")
+            inputs = rule.input_ids()
+            if rule.appliesWhen:
+                inputs.update(c.findingId for c in rule.appliesWhen.leaves())
             refs = unique(rule.sourceIds, "source reference")
             if not inputs <= findings or not refs <= sources:
                 raise ValueError(f"Unresolved finding or source for {rule.ruleId}")
@@ -148,6 +185,13 @@ class Pack(Reviewed):
             "clinically_reviewed": {"source_check", "clinical_review"},
             "approved": set(self.validation.requirements),
         }
+        for rule in self.rules:
+            # Legacy allOf rules may use the enclosing pack's reports.
+            reports = rule.reports or (self.validation.reports if rule.allOf else {})
+            if not required[rule.reviewStatus] <= reports.keys():
+                raise ValueError(f"Missing validation references for {rule.ruleId}")
+            if rule.criteria and rule.reviewStatus == "approved" and not rule.appliesWhen:
+                raise ValueError("Approved grouped rules need machine-readable applicability")
         if not required[self.reviewStatus] <= self.validation.reports.keys():
             raise ValueError("Missing validation report references for review stage")
         if self.reviewStatus != "draft" and (not self.applicability or not self.sources):
@@ -174,5 +218,22 @@ class Release(Definition):
         return [{"conditionId": p.conditionId, "label": p.label} for p in self.packs]
 
 
-def load_release(path: Path = Path(__file__).resolve().parents[1] / "knowledge" / "adult-fever.json"):
-    return Release.model_validate_json(path.read_bytes())
+# Byte-independent content pins detect edits, not reviewer identity or authorization.
+KNOWLEDGE = Path(__file__).resolve().parents[1] / "knowledge"
+CLINICAL_PIN = "77d45ecbf83cca446e49665e2e6d4bc2cc950043b8f3a581c03169cc33f3cb3d"
+
+
+def verified_json(path: Path, expected: str) -> bytes:
+    def distinct(pairs):
+        unique((key for key, _ in pairs), "JSON key")
+        return dict(pairs)
+
+    value = json.loads(path.read_bytes(), object_pairs_hook=distinct)
+    payload = json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+    if hashlib.sha256(payload).hexdigest() != expected:
+        raise ValueError(f"Release integrity mismatch: {path.name}")
+    return payload
+
+
+def load_release(path: Path = KNOWLEDGE / "adult-fever.json"):
+    return Release.model_validate_json(verified_json(path, CLINICAL_PIN))

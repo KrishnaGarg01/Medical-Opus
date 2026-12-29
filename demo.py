@@ -61,7 +61,7 @@ def run(open_browser):
         raise RuntimeError(f"Missing {missing[0]}. Run npm.cmd ci in the project root.")
     try:
         import uvicorn
-        from backend.app.main import app
+        from backend.app.main import create_app
     except ImportError as exc:
         raise RuntimeError(
             f"{exc}. Use the backend virtual environment and run "
@@ -70,7 +70,7 @@ def run(open_browser):
 
     check_port(8000)
     check_port(5173)
-    server = uvicorn.Server(uvicorn.Config(app, host=HOST, port=8000, access_log=False))
+    server = uvicorn.Server(uvicorn.Config(create_app(development=True), host=HOST, port=8000, access_log=False))
     worker = threading.Thread(target=server.run, daemon=True)
     vite = None
 

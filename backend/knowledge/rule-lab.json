@@ -1,0 +1,60 @@
+{
+  "knowledgeReleaseId": "fictional-lab-1.0.0",
+  "packVersion": "1.0.0",
+  "findings": {
+    "lab-frame": "Frame marker",
+    "lab-circle": "Circle marker",
+    "lab-stripe": "Stripe marker",
+    "lab-star": "Star marker"
+  },
+  "sources": [
+    {"sourceId": "lab-patterns", "title": "Fictional pattern sheet", "locator": "rule-lab.json / rules", "edition": "1"}
+  ],
+  "rules": [
+    {
+      "ruleId": "lab-arc",
+      "condition": "Arc pattern",
+      "ruleVersion": "1.1.0",
+      "availability": "fixture",
+      "sourceIds": ["lab-patterns"],
+      "appliesWhen": {"operator": "AND", "criteria": [
+        {"findingId": "lab-frame", "state": "present"}
+      ]},
+      "criteria": {"operator": "AND", "criteria": [
+        {"findingId": "lab-circle", "state": "present"},
+        {"operator": "OR", "criteria": [
+          {"findingId": "lab-stripe", "state": "absent"},
+          {"findingId": "lab-star", "state": "present"}
+        ]}
+      ]}
+    },
+    {
+      "ruleId": "lab-orbit",
+      "condition": "Orbit pattern",
+      "ruleVersion": "1.0.0",
+      "availability": "fixture",
+      "sourceIds": ["lab-patterns"],
+      "appliesWhen": {"operator": "AND", "criteria": [
+        {"findingId": "lab-frame", "state": "present"}
+      ]},
+      "criteria": {"operator": "OR", "criteria": [
+        {"findingId": "lab-circle", "state": "absent"},
+        {"findingId": "lab-star", "state": "present"}
+      ]}
+    },
+    {
+      "ruleId": "lab-echo",
+      "condition": "Echo pattern",
+      "ruleVersion": "0.1.0",
+      "availability": "blocked",
+      "sourceIds": ["lab-patterns"],
+      "appliesWhen": {"operator": "AND", "criteria": [
+        {"findingId": "lab-frame", "state": "present"}
+      ]},
+      "criteria": {"operator": "AND", "criteria": [
+        {"findingId": "lab-star", "state": "absent"},
+        {"findingId": "lab-stripe", "state": "present"}
+      ]}
+    }
+  ]
+}

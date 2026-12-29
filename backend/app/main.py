@@ -9,7 +9,7 @@ from .engine import CommandRejected
 from .knowledge import CLINICAL_RELEASE, RELEASE_ID, ENGINE_VERSION
 from .schemas import Command, CreateEncounter
 
-def create_app(db_path=None):
+def create_app(db_path=None, *, development=False):
     repo = Repository(db_path)
     @asynccontextmanager
     async def lifespan(app):
@@ -20,6 +20,9 @@ def create_app(db_path=None):
     app = FastAPI(title="Medical Opus — Synthetic Prototype", version="1.0.0",
                   description="Educational synthetic encounters only. Not for clinical use.", lifespan=lifespan)
     app.include_router(intake_router(repo))
+    if development:
+        from .rule_lab import router as lab_router
+        app.include_router(lab_router)
     app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
                        allow_methods=["GET", "POST"], allow_headers=["Content-Type"])
     @app.exception_handler(CommandRejected)
