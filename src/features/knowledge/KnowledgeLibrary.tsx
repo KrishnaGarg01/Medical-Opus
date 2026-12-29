@@ -33,6 +33,11 @@ export function KnowledgeLibrary() {
   if (!data) return <p role="status" className="p-8">Loading clinical knowledge...</p>;
 
   const pack = data.packs[selected]!;
+  const populated = data.packs.filter(item => item.findings.length > 0).length;
+  const findings = data.packs.reduce((total, item) => total + item.findings.length, 0);
+  const references = new Set(data.packs.flatMap(item =>
+    item.sources.map(source => source.url ?? source.sourceId)
+  )).size;
   const citation = ({ sourceId, locator }: { sourceId: string; locator: string }) => {
     const index = pack.sources.findIndex(s => s.sourceId === sourceId);
     return <a key={sourceId + locator} href={"#source-" + sourceId}
@@ -55,6 +60,18 @@ export function KnowledgeLibrary() {
             <LockKeyhole size={15} /> Read only &middot; Assessment disabled
           </p>
         </header>
+        <dl aria-label="Release overview" className="mb-6 flex flex-wrap gap-x-8 gap-y-2 border-y border-clinical-rule py-3 text-sm">
+          {[
+            ["Populated packs", populated + " / " + data.packs.length],
+            ["Candidate findings", findings],
+            ["Linked references", references],
+          ].map(([label, count]) => (
+            <div key={label} className="flex items-baseline gap-2">
+              <dt className="text-clinical-ink-secondary">{label}</dt>
+              <dd className="font-semibold tabular-nums text-clinical-action">{count}</dd>
+            </div>
+          ))}
+        </dl>
         <div className="grid items-start gap-6 md:grid-cols-[16rem_1fr]">
           <nav aria-label="Conditions" className="grid grid-cols-2 border border-clinical-rule bg-clinical-paper md:grid-cols-1">
             {data.packs.map((item, i) => (

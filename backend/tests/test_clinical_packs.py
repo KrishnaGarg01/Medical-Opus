@@ -42,8 +42,39 @@ class PackTests(unittest.TestCase):
             self.assertIsNone(p.applicability)
             self.assertIsNone(p.approval)
             self.assertFalse(p.rules or p.validation.reports)
-            if p.conditionId != "dengue":
-                self.assertFalse(p.questions or p.findings or p.sources or p.notes)
+
+    def test_release_content_and_global_ids(self):
+        release = load_release()
+        self.assertEqual(release.knowledgeReleaseId, "adult-fever-0.3.0")
+        expected = {
+            "dengue": (15, 4), "malaria": (9, 2), "scrub-typhus": (8, 1),
+            "enteric-fever": (9, 2), "leptospirosis": (9, 2),
+            "chikungunya": (9, 1), "influenza": (9, 1), "covid-19": (11, 1),
+        }
+        ids = set()
+        for pack in release.packs:
+            with self.subTest(condition=pack.conditionId):
+                self.assertEqual((len(pack.findings), len(pack.sources)), expected[pack.conditionId])
+                self.assertEqual(pack.packVersion, "0.2.0")
+                self.assertCountEqual([f.findingId for f in pack.findings],
+                                      [q.findingId for q in pack.questions])
+                self.assertTrue({"history", "symptom"} <= {f.category for f in pack.findings})
+                sources = {s.sourceId for s in pack.sources}
+                self.assertTrue(all(s.url and s.url.scheme == "https" for s in pack.sources))
+                refs = [r for f in pack.findings for r in f.references] + pack.notes
+                self.assertEqual({r.sourceId for r in refs}, sources)
+                self.assertTrue(all(r.locator.strip() for r in refs))
+                for key in [pack.conditionId, *sources, *(f.findingId for f in pack.findings),
+                            *(q.questionId for q in pack.questions)]:
+                    self.assertNotIn(key, ids)
+                    ids.add(key)
+
+    def test_enteric_source_scope(self):
+        pack = next(p for p in load_release().packs if p.conditionId == "enteric-fever")
+        for finding in pack.findings:
+            if any(r.sourceId == "who-typhoid" for r in finding.references):
+                self.assertIn("(typhoid)", finding.label)
+        self.assertTrue(any("Paratyphi" in note.explanation for note in pack.notes))
 
     def test_dengue_evidence_and_questions(self):
         pack = load_release().packs[0]

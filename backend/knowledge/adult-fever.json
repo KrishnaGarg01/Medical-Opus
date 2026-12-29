@@ -1,7 +1,7 @@
 {
   "schemaVersion": "2",
   "moduleId": "adult-acute-febrile-illness",
-  "knowledgeReleaseId": "adult-fever-0.2.0",
+  "knowledgeReleaseId": "adult-fever-0.3.0",
   "packs": [
     {
       "conditionId": "dengue",
@@ -441,7 +441,7 @@
     {
       "conditionId": "malaria",
       "label": "Malaria",
-      "packVersion": "0.1.0",
+      "packVersion": "0.2.0",
       "reviewStatus": "draft",
       "approval": null,
       "validation": {
@@ -453,15 +453,217 @@
         "reports": {}
       },
       "applicability": null,
-      "findings": [],
-      "questions": [],
-      "sources": [],
-      "rules": []
+      "findings": [
+        {
+          "findingId": "malaria-travel",
+          "label": "Travel to a malaria-endemic area",
+          "category": "history",
+          "explanation": "Recent travel provides context for possible exposure.",
+          "references": [
+            {
+              "sourceId": "india-malaria",
+              "locator": "Unit 3, Symptoms of Malaria"
+            }
+          ]
+        },
+        {
+          "findingId": "malaria-fever",
+          "label": "Fever",
+          "category": "symptom",
+          "explanation": "Fever can occur early in the illness.",
+          "references": [
+            {
+              "sourceId": "who-malaria",
+              "locator": "Symptoms"
+            }
+          ]
+        },
+        {
+          "findingId": "malaria-chills",
+          "label": "Chills",
+          "category": "symptom",
+          "explanation": "Chills are among the common initial symptoms.",
+          "references": [
+            {
+              "sourceId": "who-malaria",
+              "locator": "Symptoms"
+            }
+          ]
+        },
+        {
+          "findingId": "malaria-headache",
+          "label": "Headache",
+          "category": "symptom",
+          "explanation": "Head pain can accompany the early illness.",
+          "references": [
+            {
+              "sourceId": "who-malaria",
+              "locator": "Symptoms"
+            }
+          ]
+        },
+        {
+          "findingId": "malaria-aches",
+          "label": "Body aches",
+          "category": "symptom",
+          "explanation": "Generalised pain may accompany fever.",
+          "references": [
+            {
+              "sourceId": "india-malaria",
+              "locator": "Unit 3, Symptoms of Malaria"
+            }
+          ]
+        },
+        {
+          "findingId": "malaria-appetite",
+          "label": "Reduced appetite",
+          "category": "symptom",
+          "explanation": "Appetite can diminish during febrile illness.",
+          "references": [
+            {
+              "sourceId": "india-malaria",
+              "locator": "Unit 3, Symptoms of Malaria"
+            }
+          ]
+        },
+        {
+          "findingId": "malaria-confusion",
+          "label": "Confusion",
+          "category": "warning_sign",
+          "explanation": "The module flags a change in mental clarity as a danger sign.",
+          "references": [
+            {
+              "sourceId": "india-malaria",
+              "locator": "Unit 3, Symptoms of Malaria, How to identify severe malaria"
+            }
+          ]
+        },
+        {
+          "findingId": "malaria-standing",
+          "label": "Inability to sit or stand",
+          "category": "warning_sign",
+          "explanation": "Loss of the ability to sit or stand is a listed danger sign.",
+          "references": [
+            {
+              "sourceId": "india-malaria",
+              "locator": "Unit 3, Symptoms of Malaria, How to identify severe malaria"
+            }
+          ]
+        },
+        {
+          "findingId": "malaria-breathing",
+          "label": "Difficulty breathing",
+          "category": "warning_sign",
+          "explanation": "WHO describes breathing difficulty in severe illness.",
+          "references": [
+            {
+              "sourceId": "who-malaria",
+              "locator": "Symptoms, severe symptoms"
+            }
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "questionId": "ask-malaria-travel",
+          "findingId": "malaria-travel",
+          "purpose": "differential",
+          "prompt": "Have you recently visited an area where malaria occurs?",
+          "rationale": "Recent travel provides context for possible exposure.",
+          "skippable": true
+        },
+        {
+          "questionId": "ask-malaria-fever",
+          "findingId": "malaria-fever",
+          "purpose": "differential",
+          "prompt": "Have you had a fever during this illness?",
+          "rationale": "Fever can occur early in the illness.",
+          "skippable": true
+        },
+        {
+          "questionId": "ask-malaria-chills",
+          "findingId": "malaria-chills",
+          "purpose": "differential",
+          "prompt": "Have you experienced chills?",
+          "rationale": "Chills are among the common initial symptoms.",
+          "skippable": true
+        },
+        {
+          "questionId": "ask-malaria-headache",
+          "findingId": "malaria-headache",
+          "purpose": "differential",
+          "prompt": "Have you had a headache with this illness?",
+          "rationale": "Head pain can accompany the early illness.",
+          "skippable": true
+        },
+        {
+          "questionId": "ask-malaria-aches",
+          "findingId": "malaria-aches",
+          "purpose": "differential",
+          "prompt": "Have you had body aches during this illness?",
+          "rationale": "Generalised pain may accompany fever.",
+          "skippable": true
+        },
+        {
+          "questionId": "ask-malaria-appetite",
+          "findingId": "malaria-appetite",
+          "purpose": "differential",
+          "prompt": "Have you felt less hungry than usual?",
+          "rationale": "Appetite can diminish during febrile illness.",
+          "skippable": true
+        },
+        {
+          "questionId": "ask-malaria-confusion",
+          "findingId": "malaria-confusion",
+          "purpose": "danger_sign",
+          "prompt": "Has anyone noticed new confusion during this illness?",
+          "rationale": "The module flags a change in mental clarity as a danger sign.",
+          "skippable": false
+        },
+        {
+          "questionId": "ask-malaria-standing",
+          "findingId": "malaria-standing",
+          "purpose": "danger_sign",
+          "prompt": "Have you been unable to sit up or stand during this illness?",
+          "rationale": "Loss of the ability to sit or stand is a listed danger sign.",
+          "skippable": false
+        },
+        {
+          "questionId": "ask-malaria-breathing",
+          "findingId": "malaria-breathing",
+          "purpose": "danger_sign",
+          "prompt": "Have you had difficulty breathing?",
+          "rationale": "WHO describes breathing difficulty in severe illness.",
+          "skippable": false
+        }
+      ],
+      "sources": [
+        {
+          "sourceId": "who-malaria",
+          "title": "Malaria",
+          "publisher": "WHO",
+          "edition": "2026-12-09",
+          "year": 2026,
+          "locator": "Overview and Symptoms",
+          "url": "https://www.who.int/news-room/fact-sheets/detail/malaria"
+        },
+        {
+          "sourceId": "india-malaria",
+          "title": "Malaria training module for ASHA",
+          "publisher": "NCVBDC India",
+          "edition": "2025",
+          "year": 2025,
+          "locator": "Unit 3, Symptoms of Malaria",
+          "url": "https://ncvbdc.mohfw.gov.in/Doc/Malaria-Training-Module-ASHA-2025.pdf"
+        }
+      ],
+      "rules": [],
+      "notes": []
     },
     {
       "conditionId": "scrub-typhus",
       "label": "Scrub typhus",
-      "packVersion": "0.1.0",
+      "packVersion": "0.2.0",
       "reviewStatus": "draft",
       "approval": null,
       "validation": {
@@ -473,15 +675,188 @@
         "reports": {}
       },
       "applicability": null,
-      "findings": [],
-      "questions": [],
-      "sources": [],
-      "rules": []
+      "findings": [
+        {
+          "findingId": "scrub-typhus-chigger",
+          "label": "Possible chigger bite",
+          "category": "history",
+          "explanation": "Infected larval mites can transmit the infection through bites.",
+          "references": [
+            {
+              "sourceId": "cdc-scrub",
+              "locator": "Background"
+            }
+          ]
+        },
+        {
+          "findingId": "scrub-typhus-fever",
+          "label": "Fever",
+          "category": "symptom",
+          "explanation": "Fever may accompany the onset of illness.",
+          "references": [
+            {
+              "sourceId": "cdc-scrub",
+              "locator": "Clinical characteristics"
+            }
+          ]
+        },
+        {
+          "findingId": "scrub-typhus-chills",
+          "label": "Chills",
+          "category": "symptom",
+          "explanation": "Chills can occur alongside fever.",
+          "references": [
+            {
+              "sourceId": "cdc-scrub",
+              "locator": "Clinical characteristics"
+            }
+          ]
+        },
+        {
+          "findingId": "scrub-typhus-headache",
+          "label": "Headache",
+          "category": "symptom",
+          "explanation": "Headache can occur with systemic symptoms.",
+          "references": [
+            {
+              "sourceId": "cdc-scrub",
+              "locator": "Clinical characteristics"
+            }
+          ]
+        },
+        {
+          "findingId": "scrub-typhus-myalgia",
+          "label": "Muscle aches",
+          "category": "symptom",
+          "explanation": "Muscle pain is a reported feature.",
+          "references": [
+            {
+              "sourceId": "cdc-scrub",
+              "locator": "Clinical characteristics"
+            }
+          ]
+        },
+        {
+          "findingId": "scrub-typhus-nodes",
+          "label": "Swollen lymph nodes",
+          "category": "symptom",
+          "explanation": "Lymph nodes may enlarge during the illness.",
+          "references": [
+            {
+              "sourceId": "cdc-scrub",
+              "locator": "Clinical characteristics"
+            }
+          ]
+        },
+        {
+          "findingId": "scrub-typhus-eschar",
+          "label": "Possible eschar",
+          "category": "symptom",
+          "explanation": "Local tissue injury can form an eschar before general symptoms begin. A reported sore needs examination.",
+          "references": [
+            {
+              "sourceId": "cdc-scrub",
+              "locator": "Clinical characteristics, Eschar"
+            }
+          ]
+        },
+        {
+          "findingId": "scrub-typhus-rash",
+          "label": "New rash",
+          "category": "symptom",
+          "explanation": "A rash may start on the abdomen and spread.",
+          "references": [
+            {
+              "sourceId": "cdc-scrub",
+              "locator": "Clinical characteristics, Rash"
+            }
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "questionId": "ask-scrub-typhus-chigger",
+          "findingId": "scrub-typhus-chigger",
+          "purpose": "differential",
+          "prompt": "Do you recall a possible chigger bite before becoming ill?",
+          "rationale": "Infected larval mites can transmit the infection through bites.",
+          "skippable": true
+        },
+        {
+          "questionId": "ask-scrub-typhus-fever",
+          "findingId": "scrub-typhus-fever",
+          "purpose": "differential",
+          "prompt": "Have you had a fever?",
+          "rationale": "Fever may accompany the onset of illness.",
+          "skippable": true
+        },
+        {
+          "questionId": "ask-scrub-typhus-chills",
+          "findingId": "scrub-typhus-chills",
+          "purpose": "differential",
+          "prompt": "Have you experienced chills?",
+          "rationale": "Chills can occur alongside fever.",
+          "skippable": true
+        },
+        {
+          "questionId": "ask-scrub-typhus-headache",
+          "findingId": "scrub-typhus-headache",
+          "purpose": "differential",
+          "prompt": "Have you had a headache during this illness?",
+          "rationale": "Headache can occur with systemic symptoms.",
+          "skippable": true
+        },
+        {
+          "questionId": "ask-scrub-typhus-myalgia",
+          "findingId": "scrub-typhus-myalgia",
+          "purpose": "differential",
+          "prompt": "Have your muscles been aching?",
+          "rationale": "Muscle pain is a reported feature.",
+          "skippable": true
+        },
+        {
+          "questionId": "ask-scrub-typhus-nodes",
+          "findingId": "scrub-typhus-nodes",
+          "purpose": "differential",
+          "prompt": "Have you noticed swollen lymph nodes?",
+          "rationale": "Lymph nodes may enlarge during the illness.",
+          "skippable": true
+        },
+        {
+          "questionId": "ask-scrub-typhus-eschar",
+          "findingId": "scrub-typhus-eschar",
+          "purpose": "differential",
+          "prompt": "Have you noticed a sore with a dark scab at a possible bite site?",
+          "rationale": "Local tissue injury can form an eschar before general symptoms begin. A reported sore needs examination.",
+          "skippable": true
+        },
+        {
+          "questionId": "ask-scrub-typhus-rash",
+          "findingId": "scrub-typhus-rash",
+          "purpose": "differential",
+          "prompt": "Have you noticed a new rash, including on your abdomen?",
+          "rationale": "A rash may start on the abdomen and spread.",
+          "skippable": true
+        }
+      ],
+      "sources": [
+        {
+          "sourceId": "cdc-scrub",
+          "title": "Clinical Overview of Scrub Typhus",
+          "publisher": "CDC",
+          "edition": "2026-11-20",
+          "year": 2026,
+          "locator": "Background and Clinical characteristics, including Eschar and Rash",
+          "url": "https://www.cdc.gov/typhus/hcp/clinical-overview/clinical-overview-of-scrub-typhus.html"
+        }
+      ],
+      "rules": [],
+      "notes": []
     },
     {
       "conditionId": "enteric-fever",
       "label": "Enteric fever (Typhi and Paratyphi)",
-      "packVersion": "0.1.0",
+      "packVersion": "0.2.0",
       "reviewStatus": "draft",
       "approval": null,
       "validation": {
@@ -493,15 +868,228 @@
         "reports": {}
       },
       "applicability": null,
-      "findings": [],
-      "questions": [],
-      "sources": [],
-      "rules": []
+      "findings": [
+        {
+          "findingId": "enteric-fever-food-water",
+          "label": "Possible food or water exposure (typhoid)",
+          "category": "history",
+          "explanation": "The WHO typhoid overview identifies ingestion as a route of exposure.",
+          "references": [
+            {
+              "sourceId": "who-typhoid",
+              "locator": "Overview"
+            }
+          ]
+        },
+        {
+          "findingId": "enteric-fever-fever",
+          "label": "Fever",
+          "category": "symptom",
+          "explanation": "Fever can appear gradually in either illness.",
+          "references": [
+            {
+              "sourceId": "cdc-enteric",
+              "locator": "Evaluation, Clinical features"
+            }
+          ]
+        },
+        {
+          "findingId": "enteric-fever-headache",
+          "label": "Headache",
+          "category": "symptom",
+          "explanation": "Headache occurs in both clinical descriptions.",
+          "references": [
+            {
+              "sourceId": "cdc-enteric",
+              "locator": "Evaluation, Clinical features"
+            }
+          ]
+        },
+        {
+          "findingId": "enteric-fever-constipation",
+          "label": "Constipation",
+          "category": "symptom",
+          "explanation": "Constipation is one possible bowel change in either illness.",
+          "references": [
+            {
+              "sourceId": "cdc-enteric",
+              "locator": "Evaluation, Clinical features"
+            }
+          ]
+        },
+        {
+          "findingId": "enteric-fever-diarrhoea",
+          "label": "Diarrhoea",
+          "category": "symptom",
+          "explanation": "Either illness can present with diarrhoea.",
+          "references": [
+            {
+              "sourceId": "cdc-enteric",
+              "locator": "Evaluation, Clinical features"
+            }
+          ]
+        },
+        {
+          "findingId": "enteric-fever-vomiting",
+          "label": "Vomiting",
+          "category": "symptom",
+          "explanation": "Vomiting can accompany either infection.",
+          "references": [
+            {
+              "sourceId": "cdc-enteric",
+              "locator": "Evaluation, Clinical features"
+            }
+          ]
+        },
+        {
+          "findingId": "enteric-fever-rash",
+          "label": "Transient trunk rash",
+          "category": "symptom",
+          "explanation": "Rose spots may appear briefly on the trunk in enteric fever.",
+          "references": [
+            {
+              "sourceId": "cdc-enteric",
+              "locator": "Evaluation, Clinical features"
+            }
+          ]
+        },
+        {
+          "findingId": "enteric-fever-abdominal",
+          "label": "Abdominal pain (typhoid)",
+          "category": "symptom",
+          "explanation": "WHO includes abdominal discomfort in its description of typhoid fever.",
+          "references": [
+            {
+              "sourceId": "who-typhoid",
+              "locator": "Symptoms"
+            }
+          ]
+        },
+        {
+          "findingId": "enteric-fever-bleeding",
+          "label": "Gastrointestinal bleeding",
+          "category": "warning_sign",
+          "explanation": "CDC describes gastrointestinal bleeding as a possible severe complication of either illness.",
+          "references": [
+            {
+              "sourceId": "cdc-enteric",
+              "locator": "Evaluation, Clinical features"
+            }
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "questionId": "ask-enteric-fever-food-water",
+          "findingId": "enteric-fever-food-water",
+          "purpose": "differential",
+          "prompt": "Before falling ill, did you consume food or water you think may have been contaminated?",
+          "rationale": "The WHO typhoid overview identifies ingestion as a route of exposure.",
+          "skippable": true
+        },
+        {
+          "questionId": "ask-enteric-fever-fever",
+          "findingId": "enteric-fever-fever",
+          "purpose": "differential",
+          "prompt": "Have you had a fever during this illness?",
+          "rationale": "Fever can appear gradually in either illness.",
+          "skippable": true
+        },
+        {
+          "questionId": "ask-enteric-fever-headache",
+          "findingId": "enteric-fever-headache",
+          "purpose": "differential",
+          "prompt": "Have you had a headache?",
+          "rationale": "Headache occurs in both clinical descriptions.",
+          "skippable": true
+        },
+        {
+          "questionId": "ask-enteric-fever-constipation",
+          "findingId": "enteric-fever-constipation",
+          "purpose": "differential",
+          "prompt": "Have you become constipated during this illness?",
+          "rationale": "Constipation is one possible bowel change in either illness.",
+          "skippable": true
+        },
+        {
+          "questionId": "ask-enteric-fever-diarrhoea",
+          "findingId": "enteric-fever-diarrhoea",
+          "purpose": "differential",
+          "prompt": "Have you had loose stools?",
+          "rationale": "Either illness can present with diarrhoea.",
+          "skippable": true
+        },
+        {
+          "questionId": "ask-enteric-fever-vomiting",
+          "findingId": "enteric-fever-vomiting",
+          "purpose": "differential",
+          "prompt": "Have you vomited during this illness?",
+          "rationale": "Vomiting can accompany either infection.",
+          "skippable": true
+        },
+        {
+          "questionId": "ask-enteric-fever-rash",
+          "findingId": "enteric-fever-rash",
+          "purpose": "differential",
+          "prompt": "Have you noticed a temporary rash on your chest, abdomen or back?",
+          "rationale": "Rose spots may appear briefly on the trunk in enteric fever.",
+          "skippable": true
+        },
+        {
+          "questionId": "ask-enteric-fever-abdominal",
+          "findingId": "enteric-fever-abdominal",
+          "purpose": "differential",
+          "prompt": "Have you experienced abdominal pain?",
+          "rationale": "WHO includes abdominal discomfort in its description of typhoid fever.",
+          "skippable": true
+        },
+        {
+          "questionId": "ask-enteric-fever-bleeding",
+          "findingId": "enteric-fever-bleeding",
+          "purpose": "danger_sign",
+          "prompt": "Has there been any bleeding from the digestive tract during this illness?",
+          "rationale": "CDC describes gastrointestinal bleeding as a possible severe complication of either illness.",
+          "skippable": false
+        }
+      ],
+      "sources": [
+        {
+          "sourceId": "who-typhoid",
+          "title": "Typhoid",
+          "publisher": "WHO",
+          "edition": "2023-03-30",
+          "year": 2023,
+          "locator": "Overview and Symptoms",
+          "url": "https://www.who.int/news-room/fact-sheets/detail/typhoid"
+        },
+        {
+          "sourceId": "cdc-enteric",
+          "title": "Clinical Guidance for Typhoid Fever and Paratyphoid Fever",
+          "publisher": "CDC",
+          "edition": "2026-12-16",
+          "year": 2026,
+          "locator": "Evaluation, Clinical features",
+          "url": "https://www.cdc.gov/typhoid-fever/hcp/clinical-guidance/index.html"
+        }
+      ],
+      "rules": [],
+      "notes": [
+        {
+          "sourceId": "cdc-enteric",
+          "locator": "Evaluation, Clinical features",
+          "explanation": "Salmonella Typhi causes typhoid fever and Salmonella Paratyphi causes paratyphoid fever. CDC describes overlapping presentations. The questions do not distinguish the organisms."
+        },
+        {
+          "sourceId": "who-typhoid",
+          "locator": "Overview",
+          "explanation": "The WHO reference covers typhoid only. Its observations are labelled accordingly."
+        }
+      ]
     },
     {
       "conditionId": "leptospirosis",
       "label": "Leptospirosis",
-      "packVersion": "0.1.0",
+      "packVersion": "0.2.0",
       "reviewStatus": "draft",
       "approval": null,
       "validation": {
@@ -513,15 +1101,217 @@
         "reports": {}
       },
       "applicability": null,
-      "findings": [],
-      "questions": [],
-      "sources": [],
-      "rules": []
+      "findings": [
+        {
+          "findingId": "leptospirosis-water",
+          "label": "Possible contaminated water contact",
+          "category": "history",
+          "explanation": "Water may carry bacteria shed by infected animals.",
+          "references": [
+            {
+              "sourceId": "cdc-lepto",
+              "locator": "Overview"
+            }
+          ]
+        },
+        {
+          "findingId": "leptospirosis-animals",
+          "label": "Animal or urine exposure",
+          "category": "history",
+          "explanation": "The guideline asks about direct animal contact and contaminated surroundings.",
+          "references": [
+            {
+              "sourceId": "india-lepto",
+              "locator": "Section 3.3, exposure history"
+            }
+          ]
+        },
+        {
+          "findingId": "leptospirosis-calf",
+          "label": "Calf muscle pain",
+          "category": "symptom",
+          "explanation": "The guideline describes painful calf muscles that may be tender to touch.",
+          "references": [
+            {
+              "sourceId": "india-lepto",
+              "locator": "Section 3.1, Clinical types"
+            }
+          ]
+        },
+        {
+          "findingId": "leptospirosis-fever",
+          "label": "Fever",
+          "category": "symptom",
+          "explanation": "Fever is among the possible systemic symptoms.",
+          "references": [
+            {
+              "sourceId": "cdc-lepto",
+              "locator": "Signs and symptoms"
+            }
+          ]
+        },
+        {
+          "findingId": "leptospirosis-headache",
+          "label": "Headache",
+          "category": "symptom",
+          "explanation": "Head pain may accompany the illness.",
+          "references": [
+            {
+              "sourceId": "cdc-lepto",
+              "locator": "Signs and symptoms"
+            }
+          ]
+        },
+        {
+          "findingId": "leptospirosis-vomiting",
+          "label": "Vomiting",
+          "category": "symptom",
+          "explanation": "Vomiting is a reported gastrointestinal symptom.",
+          "references": [
+            {
+              "sourceId": "cdc-lepto",
+              "locator": "Signs and symptoms"
+            }
+          ]
+        },
+        {
+          "findingId": "leptospirosis-eyes",
+          "label": "Possible conjunctival suffusion",
+          "category": "symptom",
+          "explanation": "CDC lists conjunctival suffusion. Reported redness alone cannot establish this examination finding.",
+          "references": [
+            {
+              "sourceId": "cdc-lepto",
+              "locator": "Signs and symptoms"
+            }
+          ]
+        },
+        {
+          "findingId": "leptospirosis-jaundice",
+          "label": "Possible jaundice",
+          "category": "symptom",
+          "explanation": "Yellow discolouration may reflect jaundice, a reported feature.",
+          "references": [
+            {
+              "sourceId": "cdc-lepto",
+              "locator": "Signs and symptoms"
+            }
+          ]
+        },
+        {
+          "findingId": "leptospirosis-respiratory",
+          "label": "Respiratory distress",
+          "category": "warning_sign",
+          "explanation": "CDC describes respiratory distress among possible complications.",
+          "references": [
+            {
+              "sourceId": "cdc-lepto",
+              "locator": "Signs and symptoms"
+            }
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "questionId": "ask-leptospirosis-water",
+          "findingId": "leptospirosis-water",
+          "purpose": "differential",
+          "prompt": "Have you waded or swum in potentially contaminated water, including floodwater?",
+          "rationale": "Water may carry bacteria shed by infected animals.",
+          "skippable": true
+        },
+        {
+          "questionId": "ask-leptospirosis-animals",
+          "findingId": "leptospirosis-animals",
+          "purpose": "differential",
+          "prompt": "Have you had contact with potentially infected animals or areas soiled by their urine?",
+          "rationale": "The guideline asks about direct animal contact and contaminated surroundings.",
+          "skippable": true
+        },
+        {
+          "questionId": "ask-leptospirosis-calf",
+          "findingId": "leptospirosis-calf",
+          "purpose": "differential",
+          "prompt": "Have you had pain in your calf muscles?",
+          "rationale": "The guideline describes painful calf muscles that may be tender to touch.",
+          "skippable": true
+        },
+        {
+          "questionId": "ask-leptospirosis-fever",
+          "findingId": "leptospirosis-fever",
+          "purpose": "differential",
+          "prompt": "Have you had a fever?",
+          "rationale": "Fever is among the possible systemic symptoms.",
+          "skippable": true
+        },
+        {
+          "questionId": "ask-leptospirosis-headache",
+          "findingId": "leptospirosis-headache",
+          "purpose": "differential",
+          "prompt": "Have you had a headache with this illness?",
+          "rationale": "Head pain may accompany the illness.",
+          "skippable": true
+        },
+        {
+          "questionId": "ask-leptospirosis-vomiting",
+          "findingId": "leptospirosis-vomiting",
+          "purpose": "differential",
+          "prompt": "Have you vomited?",
+          "rationale": "Vomiting is a reported gastrointestinal symptom.",
+          "skippable": true
+        },
+        {
+          "questionId": "ask-leptospirosis-eyes",
+          "findingId": "leptospirosis-eyes",
+          "purpose": "differential",
+          "prompt": "Have you noticed redness in the whites of your eyes?",
+          "rationale": "CDC lists conjunctival suffusion. Reported redness alone cannot establish this examination finding.",
+          "skippable": true
+        },
+        {
+          "questionId": "ask-leptospirosis-jaundice",
+          "findingId": "leptospirosis-jaundice",
+          "purpose": "differential",
+          "prompt": "Have you noticed yellowing of your eyes or skin?",
+          "rationale": "Yellow discolouration may reflect jaundice, a reported feature.",
+          "skippable": true
+        },
+        {
+          "questionId": "ask-leptospirosis-respiratory",
+          "findingId": "leptospirosis-respiratory",
+          "purpose": "danger_sign",
+          "prompt": "Have you been struggling to breathe during this illness?",
+          "rationale": "CDC describes respiratory distress among possible complications.",
+          "skippable": false
+        }
+      ],
+      "sources": [
+        {
+          "sourceId": "cdc-lepto",
+          "title": "Clinical Overview of Leptospirosis",
+          "publisher": "CDC",
+          "edition": "2026-06-02",
+          "year": 2026,
+          "locator": "Overview and Signs and symptoms",
+          "url": "https://www.cdc.gov/leptospirosis/hcp/clinical-overview/"
+        },
+        {
+          "sourceId": "india-lepto",
+          "title": "National Guidelines: Diagnosis, Case Management, Prevention and Control of Leptospirosis",
+          "publisher": "NCDC India",
+          "edition": "2015",
+          "year": 2015,
+          "locator": "Sections 3.1 and 3.3",
+          "url": "https://ncdc.mohfw.gov.in/uploads/resource/1769332981_File558.pdf"
+        }
+      ],
+      "rules": [],
+      "notes": []
     },
     {
       "conditionId": "chikungunya",
       "label": "Chikungunya",
-      "packVersion": "0.1.0",
+      "packVersion": "0.2.0",
       "reviewStatus": "draft",
       "approval": null,
       "validation": {
@@ -533,15 +1323,214 @@
         "reports": {}
       },
       "applicability": null,
-      "findings": [],
-      "questions": [],
-      "sources": [],
-      "rules": []
+      "findings": [
+        {
+          "findingId": "chikungunya-mosquito",
+          "label": "Mosquito bites",
+          "category": "history",
+          "explanation": "The Aedes mosquitoes involved in transmission often bite during daylight.",
+          "references": [
+            {
+              "sourceId": "who-chikungunya",
+              "locator": "Transmission"
+            }
+          ]
+        },
+        {
+          "findingId": "chikungunya-fever",
+          "label": "Sudden fever",
+          "category": "symptom",
+          "explanation": "Fever can begin abruptly.",
+          "references": [
+            {
+              "sourceId": "who-chikungunya",
+              "locator": "Symptoms"
+            }
+          ]
+        },
+        {
+          "findingId": "chikungunya-joint-pain",
+          "label": "Joint pain",
+          "category": "symptom",
+          "explanation": "Joint pain may be intense and can persist.",
+          "references": [
+            {
+              "sourceId": "who-chikungunya",
+              "locator": "Symptoms"
+            }
+          ]
+        },
+        {
+          "findingId": "chikungunya-swelling",
+          "label": "Joint swelling",
+          "category": "symptom",
+          "explanation": "Swelling can accompany joint discomfort.",
+          "references": [
+            {
+              "sourceId": "who-chikungunya",
+              "locator": "Symptoms"
+            }
+          ]
+        },
+        {
+          "findingId": "chikungunya-muscle",
+          "label": "Muscle pain",
+          "category": "symptom",
+          "explanation": "Muscle pain is described separately from joint symptoms.",
+          "references": [
+            {
+              "sourceId": "who-chikungunya",
+              "locator": "Symptoms"
+            }
+          ]
+        },
+        {
+          "findingId": "chikungunya-headache",
+          "label": "Headache",
+          "category": "symptom",
+          "explanation": "Headache is a reported accompanying symptom.",
+          "references": [
+            {
+              "sourceId": "who-chikungunya",
+              "locator": "Symptoms"
+            }
+          ]
+        },
+        {
+          "findingId": "chikungunya-nausea",
+          "label": "Nausea",
+          "category": "symptom",
+          "explanation": "Nausea can accompany the febrile illness.",
+          "references": [
+            {
+              "sourceId": "who-chikungunya",
+              "locator": "Symptoms"
+            }
+          ]
+        },
+        {
+          "findingId": "chikungunya-fatigue",
+          "label": "Fatigue",
+          "category": "symptom",
+          "explanation": "Reduced energy is a reported symptom.",
+          "references": [
+            {
+              "sourceId": "who-chikungunya",
+              "locator": "Symptoms"
+            }
+          ]
+        },
+        {
+          "findingId": "chikungunya-rash",
+          "label": "New rash",
+          "category": "symptom",
+          "explanation": "Skin changes can include a rash.",
+          "references": [
+            {
+              "sourceId": "who-chikungunya",
+              "locator": "Symptoms"
+            }
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "questionId": "ask-chikungunya-mosquito",
+          "findingId": "chikungunya-mosquito",
+          "purpose": "differential",
+          "prompt": "Do you recall mosquito bites before this illness, particularly during the day?",
+          "rationale": "The Aedes mosquitoes involved in transmission often bite during daylight.",
+          "skippable": true
+        },
+        {
+          "questionId": "ask-chikungunya-fever",
+          "findingId": "chikungunya-fever",
+          "purpose": "differential",
+          "prompt": "Did your fever begin suddenly?",
+          "rationale": "Fever can begin abruptly.",
+          "skippable": true
+        },
+        {
+          "questionId": "ask-chikungunya-joint-pain",
+          "findingId": "chikungunya-joint-pain",
+          "purpose": "differential",
+          "prompt": "Have you experienced pain in your joints?",
+          "rationale": "Joint pain may be intense and can persist.",
+          "skippable": true
+        },
+        {
+          "questionId": "ask-chikungunya-swelling",
+          "findingId": "chikungunya-swelling",
+          "purpose": "differential",
+          "prompt": "Have any of your joints become swollen?",
+          "rationale": "Swelling can accompany joint discomfort.",
+          "skippable": true
+        },
+        {
+          "questionId": "ask-chikungunya-muscle",
+          "findingId": "chikungunya-muscle",
+          "purpose": "differential",
+          "prompt": "Have you noticed muscle aches?",
+          "rationale": "Muscle pain is described separately from joint symptoms.",
+          "skippable": true
+        },
+        {
+          "questionId": "ask-chikungunya-headache",
+          "findingId": "chikungunya-headache",
+          "purpose": "differential",
+          "prompt": "Have you had a headache?",
+          "rationale": "Headache is a reported accompanying symptom.",
+          "skippable": true
+        },
+        {
+          "questionId": "ask-chikungunya-nausea",
+          "findingId": "chikungunya-nausea",
+          "purpose": "differential",
+          "prompt": "Have you felt nauseated?",
+          "rationale": "Nausea can accompany the febrile illness.",
+          "skippable": true
+        },
+        {
+          "questionId": "ask-chikungunya-fatigue",
+          "findingId": "chikungunya-fatigue",
+          "purpose": "differential",
+          "prompt": "Have you felt unusually tired?",
+          "rationale": "Reduced energy is a reported symptom.",
+          "skippable": true
+        },
+        {
+          "questionId": "ask-chikungunya-rash",
+          "findingId": "chikungunya-rash",
+          "purpose": "differential",
+          "prompt": "Have you noticed a rash with this illness?",
+          "rationale": "Skin changes can include a rash.",
+          "skippable": true
+        }
+      ],
+      "sources": [
+        {
+          "sourceId": "who-chikungunya",
+          "title": "Chikungunya",
+          "publisher": "WHO",
+          "edition": "2025-04-14",
+          "year": 2025,
+          "locator": "Transmission and Symptoms",
+          "url": "https://www.who.int/news-room/fact-sheets/detail/chikungunya"
+        }
+      ],
+      "rules": [],
+      "notes": [
+        {
+          "sourceId": "who-chikungunya",
+          "locator": "Symptoms",
+          "explanation": "Symptoms overlap with dengue and other infections, which can make clinical differentiation difficult."
+        }
+      ]
     },
     {
       "conditionId": "influenza",
       "label": "Influenza",
-      "packVersion": "0.1.0",
+      "packVersion": "0.2.0",
       "reviewStatus": "draft",
       "approval": null,
       "validation": {
@@ -553,15 +1542,214 @@
         "reports": {}
       },
       "applicability": null,
-      "findings": [],
-      "questions": [],
-      "sources": [],
-      "rules": []
+      "findings": [
+        {
+          "findingId": "influenza-contact",
+          "label": "Respiratory exposure",
+          "category": "history",
+          "explanation": "Respiratory droplets can spread influenza between people.",
+          "references": [
+            {
+              "sourceId": "who-influenza",
+              "locator": "Transmission"
+            }
+          ]
+        },
+        {
+          "findingId": "influenza-fever",
+          "label": "Sudden fever",
+          "category": "symptom",
+          "explanation": "Influenza may begin with abrupt fever.",
+          "references": [
+            {
+              "sourceId": "who-influenza",
+              "locator": "Signs and symptoms"
+            }
+          ]
+        },
+        {
+          "findingId": "influenza-cough",
+          "label": "Cough",
+          "category": "symptom",
+          "explanation": "The cough is often dry.",
+          "references": [
+            {
+              "sourceId": "who-influenza",
+              "locator": "Signs and symptoms"
+            }
+          ]
+        },
+        {
+          "findingId": "influenza-headache",
+          "label": "Headache",
+          "category": "symptom",
+          "explanation": "Head pain can accompany influenza.",
+          "references": [
+            {
+              "sourceId": "who-influenza",
+              "locator": "Signs and symptoms"
+            }
+          ]
+        },
+        {
+          "findingId": "influenza-muscle",
+          "label": "Muscle aches",
+          "category": "symptom",
+          "explanation": "Muscle pain can occur during the illness.",
+          "references": [
+            {
+              "sourceId": "who-influenza",
+              "locator": "Signs and symptoms"
+            }
+          ]
+        },
+        {
+          "findingId": "influenza-joint",
+          "label": "Joint pain",
+          "category": "symptom",
+          "explanation": "Joint discomfort is also described.",
+          "references": [
+            {
+              "sourceId": "who-influenza",
+              "locator": "Signs and symptoms"
+            }
+          ]
+        },
+        {
+          "findingId": "influenza-malaise",
+          "label": "Malaise",
+          "category": "symptom",
+          "explanation": "A pronounced sense of being unwell may accompany influenza.",
+          "references": [
+            {
+              "sourceId": "who-influenza",
+              "locator": "Signs and symptoms"
+            }
+          ]
+        },
+        {
+          "findingId": "influenza-throat",
+          "label": "Sore throat",
+          "category": "symptom",
+          "explanation": "Throat soreness is among the respiratory symptoms.",
+          "references": [
+            {
+              "sourceId": "who-influenza",
+              "locator": "Signs and symptoms"
+            }
+          ]
+        },
+        {
+          "findingId": "influenza-nose",
+          "label": "Runny nose",
+          "category": "symptom",
+          "explanation": "Nasal discharge may accompany the illness.",
+          "references": [
+            {
+              "sourceId": "who-influenza",
+              "locator": "Signs and symptoms"
+            }
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "questionId": "ask-influenza-contact",
+          "findingId": "influenza-contact",
+          "purpose": "differential",
+          "prompt": "Were you near someone coughing or sneezing before your illness?",
+          "rationale": "Respiratory droplets can spread influenza between people.",
+          "skippable": true
+        },
+        {
+          "questionId": "ask-influenza-fever",
+          "findingId": "influenza-fever",
+          "purpose": "differential",
+          "prompt": "Did a fever come on suddenly?",
+          "rationale": "Influenza may begin with abrupt fever.",
+          "skippable": true
+        },
+        {
+          "questionId": "ask-influenza-cough",
+          "findingId": "influenza-cough",
+          "purpose": "differential",
+          "prompt": "Have you developed a cough?",
+          "rationale": "The cough is often dry.",
+          "skippable": true
+        },
+        {
+          "questionId": "ask-influenza-headache",
+          "findingId": "influenza-headache",
+          "purpose": "differential",
+          "prompt": "Have you had a headache with the illness?",
+          "rationale": "Head pain can accompany influenza.",
+          "skippable": true
+        },
+        {
+          "questionId": "ask-influenza-muscle",
+          "findingId": "influenza-muscle",
+          "purpose": "differential",
+          "prompt": "Have you had aching muscles?",
+          "rationale": "Muscle pain can occur during the illness.",
+          "skippable": true
+        },
+        {
+          "questionId": "ask-influenza-joint",
+          "findingId": "influenza-joint",
+          "purpose": "differential",
+          "prompt": "Have your joints been painful?",
+          "rationale": "Joint discomfort is also described.",
+          "skippable": true
+        },
+        {
+          "questionId": "ask-influenza-malaise",
+          "findingId": "influenza-malaise",
+          "purpose": "differential",
+          "prompt": "Have you felt particularly unwell overall?",
+          "rationale": "A pronounced sense of being unwell may accompany influenza.",
+          "skippable": true
+        },
+        {
+          "questionId": "ask-influenza-throat",
+          "findingId": "influenza-throat",
+          "purpose": "differential",
+          "prompt": "Has your throat been sore?",
+          "rationale": "Throat soreness is among the respiratory symptoms.",
+          "skippable": true
+        },
+        {
+          "questionId": "ask-influenza-nose",
+          "findingId": "influenza-nose",
+          "purpose": "differential",
+          "prompt": "Have you had a runny nose?",
+          "rationale": "Nasal discharge may accompany the illness.",
+          "skippable": true
+        }
+      ],
+      "sources": [
+        {
+          "sourceId": "who-influenza",
+          "title": "Influenza (seasonal)",
+          "publisher": "WHO",
+          "edition": "2025-02-28",
+          "year": 2025,
+          "locator": "Signs and symptoms, Transmission and Diagnosis",
+          "url": "https://www.who.int/news-room/fact-sheets/detail/influenza-%28seasonal%29"
+        }
+      ],
+      "rules": [],
+      "notes": [
+        {
+          "sourceId": "who-influenza",
+          "locator": "Diagnosis",
+          "explanation": "Other respiratory viruses can cause a similar illness. Symptoms alone cannot confirm influenza."
+        }
+      ]
     },
     {
       "conditionId": "covid-19",
       "label": "COVID-19",
-      "packVersion": "0.1.0",
+      "packVersion": "0.2.0",
       "reviewStatus": "draft",
       "approval": null,
       "validation": {
@@ -573,10 +1761,243 @@
         "reports": {}
       },
       "applicability": null,
-      "findings": [],
-      "questions": [],
-      "sources": [],
-      "rules": []
+      "findings": [
+        {
+          "findingId": "covid-19-contact",
+          "label": "Close contact",
+          "category": "history",
+          "explanation": "Infectious particles can spread through shared air during close contact.",
+          "references": [
+            {
+              "sourceId": "who-covid",
+              "locator": "Overview"
+            }
+          ]
+        },
+        {
+          "findingId": "covid-19-fever",
+          "label": "Fever",
+          "category": "symptom",
+          "explanation": "Fever is commonly reported during acute illness.",
+          "references": [
+            {
+              "sourceId": "who-covid",
+              "locator": "Symptoms"
+            }
+          ]
+        },
+        {
+          "findingId": "covid-19-chills",
+          "label": "Chills",
+          "category": "symptom",
+          "explanation": "Chills can accompany acute infection.",
+          "references": [
+            {
+              "sourceId": "who-covid",
+              "locator": "Symptoms"
+            }
+          ]
+        },
+        {
+          "findingId": "covid-19-throat",
+          "label": "Sore throat",
+          "category": "symptom",
+          "explanation": "Throat soreness is among the reported symptoms.",
+          "references": [
+            {
+              "sourceId": "who-covid",
+              "locator": "Symptoms"
+            }
+          ]
+        },
+        {
+          "findingId": "covid-19-cough",
+          "label": "New persistent cough",
+          "category": "symptom",
+          "explanation": "WHO describes a new cough that continues during illness.",
+          "references": [
+            {
+              "sourceId": "who-covid",
+              "locator": "Symptoms"
+            }
+          ]
+        },
+        {
+          "findingId": "covid-19-headache",
+          "label": "Headache",
+          "category": "symptom",
+          "explanation": "Headache is a possible accompanying symptom.",
+          "references": [
+            {
+              "sourceId": "who-covid",
+              "locator": "Symptoms"
+            }
+          ]
+        },
+        {
+          "findingId": "covid-19-smell",
+          "label": "Altered smell",
+          "category": "symptom",
+          "explanation": "Changes can include a loss of smell.",
+          "references": [
+            {
+              "sourceId": "who-covid",
+              "locator": "Symptoms"
+            }
+          ]
+        },
+        {
+          "findingId": "covid-19-taste",
+          "label": "Altered taste",
+          "category": "symptom",
+          "explanation": "Taste perception can change during the illness.",
+          "references": [
+            {
+              "sourceId": "who-covid",
+              "locator": "Symptoms"
+            }
+          ]
+        },
+        {
+          "findingId": "covid-19-breath",
+          "label": "Difficulty breathing at rest",
+          "category": "warning_sign",
+          "explanation": "WHO particularly highlights breathing difficulty at rest.",
+          "references": [
+            {
+              "sourceId": "who-covid",
+              "locator": "Symptoms, severe symptoms"
+            }
+          ]
+        },
+        {
+          "findingId": "covid-19-confusion",
+          "label": "Confusion",
+          "category": "warning_sign",
+          "explanation": "Confusion appears among the severe manifestations.",
+          "references": [
+            {
+              "sourceId": "who-covid",
+              "locator": "Symptoms, severe symptoms"
+            }
+          ]
+        },
+        {
+          "findingId": "covid-19-chest",
+          "label": "Persistent chest pain or pressure",
+          "category": "warning_sign",
+          "explanation": "WHO distinguishes sustained chest discomfort among severe symptoms.",
+          "references": [
+            {
+              "sourceId": "who-covid",
+              "locator": "Symptoms, severe symptoms"
+            }
+          ]
+        }
+      ],
+      "questions": [
+        {
+          "questionId": "ask-covid-19-contact",
+          "findingId": "covid-19-contact",
+          "purpose": "differential",
+          "prompt": "Have you recently been in close contact with someone known to have COVID-19?",
+          "rationale": "Infectious particles can spread through shared air during close contact.",
+          "skippable": true
+        },
+        {
+          "questionId": "ask-covid-19-fever",
+          "findingId": "covid-19-fever",
+          "purpose": "differential",
+          "prompt": "Have you had a fever?",
+          "rationale": "Fever is commonly reported during acute illness.",
+          "skippable": true
+        },
+        {
+          "questionId": "ask-covid-19-chills",
+          "findingId": "covid-19-chills",
+          "purpose": "differential",
+          "prompt": "Have you experienced chills?",
+          "rationale": "Chills can accompany acute infection.",
+          "skippable": true
+        },
+        {
+          "questionId": "ask-covid-19-throat",
+          "findingId": "covid-19-throat",
+          "purpose": "differential",
+          "prompt": "Have you had a sore throat?",
+          "rationale": "Throat soreness is among the reported symptoms.",
+          "skippable": true
+        },
+        {
+          "questionId": "ask-covid-19-cough",
+          "findingId": "covid-19-cough",
+          "purpose": "differential",
+          "prompt": "Have you developed a new cough that has persisted?",
+          "rationale": "WHO describes a new cough that continues during illness.",
+          "skippable": true
+        },
+        {
+          "questionId": "ask-covid-19-headache",
+          "findingId": "covid-19-headache",
+          "purpose": "differential",
+          "prompt": "Have you had a headache during this illness?",
+          "rationale": "Headache is a possible accompanying symptom.",
+          "skippable": true
+        },
+        {
+          "questionId": "ask-covid-19-smell",
+          "findingId": "covid-19-smell",
+          "purpose": "differential",
+          "prompt": "Has your sense of smell changed or disappeared?",
+          "rationale": "Changes can include a loss of smell.",
+          "skippable": true
+        },
+        {
+          "questionId": "ask-covid-19-taste",
+          "findingId": "covid-19-taste",
+          "purpose": "differential",
+          "prompt": "Has your sense of taste changed or disappeared?",
+          "rationale": "Taste perception can change during the illness.",
+          "skippable": true
+        },
+        {
+          "questionId": "ask-covid-19-breath",
+          "findingId": "covid-19-breath",
+          "purpose": "danger_sign",
+          "prompt": "Have you struggled to breathe while resting?",
+          "rationale": "WHO particularly highlights breathing difficulty at rest.",
+          "skippable": false
+        },
+        {
+          "questionId": "ask-covid-19-confusion",
+          "findingId": "covid-19-confusion",
+          "purpose": "danger_sign",
+          "prompt": "Has anyone noticed new confusion during this illness?",
+          "rationale": "Confusion appears among the severe manifestations.",
+          "skippable": false
+        },
+        {
+          "questionId": "ask-covid-19-chest",
+          "findingId": "covid-19-chest",
+          "purpose": "danger_sign",
+          "prompt": "Have you had lasting pain or pressure in your chest?",
+          "rationale": "WHO distinguishes sustained chest discomfort among severe symptoms.",
+          "skippable": false
+        }
+      ],
+      "sources": [
+        {
+          "sourceId": "who-covid",
+          "title": "Coronavirus disease (COVID-19)",
+          "publisher": "WHO",
+          "edition": "2026-12-16",
+          "year": 2026,
+          "locator": "Overview and Symptoms",
+          "url": "https://www.who.int/news-room/fact-sheets/detail/coronavirus-disease-%28COVID-19%29"
+        }
+      ],
+      "rules": [],
+      "notes": []
     }
   ]
 }

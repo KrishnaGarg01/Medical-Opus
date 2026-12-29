@@ -58,22 +58,29 @@ class ApiTests(unittest.TestCase):
         for method in ("POST", "PUT", "PATCH", "DELETE"):
             self.assertEqual(self.client.request(method, url).status_code, 405)
 
-    def test_dengue_cannot_enter_synthetic_interview(self):
-        draft = self.client.get("/api/clinical-knowledge").json()["packs"][0]
+    def test_clinical_packs_cannot_enter_synthetic_interview(self):
+        drafts = self.client.get("/api/clinical-knowledge").json()["packs"]
         snap = self.gate_clear()
         eid = snap["encounterId"]
-        for finding in draft["findings"]:
-            response = self.client.post(f"/api/encounters/{eid}/commands", json={
-                "type": "record_finding", "encounterId": eid, "basedOnRevision": snap["revision"],
-                "findingId": finding["findingId"], "state": "present"})
-            self.assertEqual(response.status_code, 422)
-        self.answer(snap, question_id=draft["questions"][0]["questionId"], expected=409)
+        self.assertEqual(len(drafts), 8)
+        for draft in drafts:
+            with self.subTest(condition=draft["conditionId"]):
+                self.assertTrue(draft["findings"] and draft["questions"] and draft["sources"])
+                for finding in draft["findings"]:
+                    response = self.client.post(f"/api/encounters/{eid}/commands", json={
+                        "type": "record_finding", "encounterId": eid, "basedOnRevision": snap["revision"],
+                        "findingId": finding["findingId"], "state": "present"})
+                    self.assertEqual(response.status_code, 422)
+                for question in draft["questions"]:
+                    self.answer(snap, question_id=question["questionId"], expected=409)
+        self.assertEqual(self.client.get(f"/api/encounters/{eid}").json(), snap)
         while snap["interview"]["state"] == "question_pending":
             self.assertTrue(snap["interview"]["question"]["findingId"].startswith("sample."))
             snap = self.answer(snap, "yes")
         self.assertEqual([s["sourceId"] for s in snap["sources"]], ["synthetic-rulebook"])
         self.assertTrue(all(c["reason"] == "rules_not_available" for c in snap["notAssessed"]))
-        self.assertEqual(snap["notAssessed"][0]["conditionId"], "dengue")
+        self.assertEqual([c["conditionId"] for c in snap["notAssessed"]],
+                         [p["conditionId"] for p in drafts])
 
     def test_creation_and_contract(self):
         s=self.create()
