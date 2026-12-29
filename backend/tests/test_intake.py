@@ -111,3 +111,126 @@ class EducationalIntakeTests(unittest.TestCase):
         self.assertEqual(len(self.client.get("/api/encounters").json()), 1)
         history = self.client.get("/api/encounters/" + self.sample["encounterId"] + "/history").json()
         self.assertEqual(len(history), 1)
+
+    def focused(self, intake, focus):
+        return self.client.get("/api/intakes/" + intake["intakeId"], params={"focus": focus})
+
+    def review(self, intake):
+        response = self.client.get("/api/intakes/" + intake["intakeId"] + "/review")
+        self.assertEqual(response.status_code, 200)
+        return response.json()
+
+    def test_selection_focus_and_validation(self):
+        intake = self.register()
+        self.assertEqual(intake["selection"]["observationId"], "dengue-persistent-vomiting")
+        for focus, expected in [("history", "dengue-local"), ("symptom", "dengue-fever"),
+                                ("warning_sign", "dengue-persistent-vomiting")]:
+            with self.subTest(focus=focus):
+                record = self.focused(intake, focus).json()
+                self.assertEqual(record["selection"]["observationId"], expected)
+                self.assertIn("Selected focus", record["selection"]["reason"])
+                self.assertEqual(record["history"], intake["history"])
+                self.assertNotIn("dengue-travel", record["selection"]["pendingIds"])
+        self.assertEqual(self.focused(intake, "diagnose").status_code, 422)
+        self.assertEqual(self.client.get("/api/intakes/not-found/review").status_code, 404)
+
+    def test_related_questions_recomputed_on_correction(self):
+        initial = self.register()
+        url = "/api/intakes/" + initial["intakeId"] + "/observations?focus=symptom"
+        def edit(record, state):
+            return self.client.post(url, json=dict(basedOnRevision=record["revision"],
+                                                   observationId="dengue-fever", state=state)).json()
+        yes = edit(initial, "present")
+        self.assertEqual(yes["selection"]["observationId"], "chikungunya-fever")
+        self.assertIn("recorded Yes", yes["selection"]["reason"])
+        no = edit(yes, "absent")
+        self.assertEqual(no["selection"]["observationId"], "dengue-headache")
+        self.assertIn("chikungunya-fever", no["selection"]["pendingIds"])
+        unknown = edit(no, "unknown")
+        self.assertEqual(no["selection"], unknown["selection"])
+        cleared = edit(unknown, "not_assessed")
+        self.assertEqual(cleared["selection"]["observationId"], "dengue-fever")
+        self.assertEqual(cleared["observations"], initial["observations"])
+
+    def test_complete_schedule_no_repeats_or_exclusions(self):
+        intake = self.register()
+        seen = {"dengue-travel"}
+        while intake["selection"]["pendingIds"]:
+            key = intake["selection"]["observationId"]
+            self.assertNotIn(key, seen)
+            self.assertEqual(intake["observations"][key], "not_assessed")
+            self.assertTrue(intake["selection"]["reason"])
+            seen.add(key)
+            intake = self.answer(intake, "unknown" if len(seen) % 2 else "present", key)
+        self.assertEqual(seen, set(intake["observations"]))
+        self.assertIsNone(intake["selection"]["observationId"])
+        reopened = self.answer(intake, "not_assessed", "dengue-headache")
+        selection = self.focused(reopened, "history").json()["selection"]
+        self.assertIn("Returning to all", selection["reason"])
+        self.assertEqual(selection["observationId"], "dengue-headache")
+
+    def test_review_full_coverage_and_exact_source_links(self):
+        intake = self.answer(self.register(), "present", "dengue-headache")
+        intake = self.answer(intake, "absent", "dengue-vomiting")
+        with patch("backend.app.engine.evaluate_rule", side_effect=AssertionError), \
+                patch("backend.app.engine.select_question", side_effect=AssertionError):
+            result = self.review(intake)
+        self.assertFalse(result["assessmentEnabled"])
+        self.assertEqual(result["unavailableOrigins"], 0)
+        self.assertEqual(result["revision"], intake["revision"])
+        self.assertEqual([p["conditionId"] for p in result["packs"]],
+                         [p.conditionId for p in CLINICAL_RELEASE.packs])
+        origins = {o["questionId"]: (q["id"], o) for q in intake["questions"] for o in q["origins"]}
+        entries = []
+        for pack, source in zip(result["packs"], CLINICAL_RELEASE.packs):
+            self.assertEqual(pack["packVersion"], source.packVersion)
+            self.assertEqual(pack["reviewStatus"], "draft")
+            self.assertEqual(pack["assessment"], "not_assessed")
+            self.assertCountEqual([o["questionId"] for o in pack["observations"]],
+                                  [q.questionId for q in source.questions])
+            self.assertNotIn("supporting", pack)
+            self.assertNotIn("contradicting", pack)
+            for item in pack["observations"]:
+                key, origin = origins[item["questionId"]]
+                self.assertEqual(item["observationId"], key)
+                self.assertEqual(item["state"], intake["observations"][key])
+                self.assertEqual(item["references"], origin["references"])
+                self.assertEqual(item["findingId"], origin["findingId"])
+                entries.append(item)
+        notes = [n["reference"] for p in result["packs"] for n in p["context"]]
+        citations = [r for e in entries for r in e["references"]]
+        self.assertEqual(len({r["url"] for r in notes + citations}), 14)
+        self.assertEqual(len(entries), 79)
+        self.assertEqual(sum(e["state"] == "present" for e in entries), 8)
+        self.assertEqual({e["state"] for e in entries}, {"present", "absent", "unknown", "not_assessed"})
+
+    def test_legacy_snapshot_safe_resolution(self):
+        import json
+        intake = self.register()
+        original = self.review(intake)
+        for question in intake["questions"]:
+            for origin in question["origins"]:
+                del origin["pack"], origin["findingLabel"]
+        with Repository(self.path).connection() as db:
+            db.execute("UPDATE educational_intake SET questions=? WHERE id=?",
+                       (json.dumps(intake["questions"]), intake["intakeId"]))
+        self.assertEqual(self.review(intake), original)
+        with Repository(self.path).connection() as db:
+            db.execute("UPDATE educational_intake SET release_id='unavailable' WHERE id=?",
+                       (intake["intakeId"],))
+        unavailable = self.review(intake)
+        self.assertEqual(unavailable["packs"], [])
+        self.assertEqual(unavailable["unavailableOrigins"], 79)
+        self.assertEqual(self.focused(intake, "all").json()["observations"], intake["observations"])
+
+    def test_review_is_patient_specific_and_read_only(self):
+        first = self.register()
+        second = self.register()
+        before = self.review(second)
+        updated = self.answer(first, "present", "dengue-persistent-vomiting")
+        changed = self.review(updated)
+        self.assertEqual(self.review(second), before)
+        self.assertNotEqual(changed["packs"], before["packs"])
+        self.assertEqual(self.focused(updated, "all").json(), updated)
+        self.assertEqual(self.client.post("/api/intakes/" + first["intakeId"] + "/review").status_code, 405)
+        self.assertEqual(self.client.get("/api/intakes/" + self.sample["encounterId"] + "/review").status_code, 404)

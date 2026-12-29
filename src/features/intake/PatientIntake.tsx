@@ -1,25 +1,16 @@
+import { states, categories, historyKeys, historyFields, stamp } from "./display";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowRight, Plus } from "lucide-react";
 import { api } from "@/lib/api/client";
-import type { Intake, IntakeQuestion, IntakeSummary, Profile, Questionnaire, State } from "./types";
+import { IntakeSummaryView } from "./IntakeSummaryView";
+import type { Focus, IntakeReview, Intake, IntakeQuestion, IntakeSummary, Profile, Questionnaire, State } from "./types";
 
 const primary = "inline-flex min-h-11 items-center justify-center gap-2 rounded-sm bg-clinical-action px-4 py-2 text-sm font-semibold text-white hover:bg-clinical-action-hover disabled:opacity-50";
 const secondary = "inline-flex min-h-11 items-center justify-center rounded-sm border border-clinical-control bg-clinical-paper px-4 py-2 text-sm font-medium text-clinical-action hover:bg-clinical-selected disabled:opacity-50";
 const field = "block w-full min-w-0 rounded-sm border border-clinical-control bg-clinical-paper px-3 py-2 text-base min-h-11 mt-1";
 const paper = "border border-clinical-rule bg-clinical-paper p-5 sm:p-7";
 const heading = "font-serif text-2xl font-semibold";
-const states: Record<State, string> = { present: "Yes", absent: "No", unknown: "Unknown", not_assessed: "Not yet assessed" };
 const options = Object.keys(states) as State[];
-const categories = { history: "Exposure history", symptom: "Routine symptoms", warning_sign: "Candidate warning signs" };
-const historyFields = {
-  chronicConditions: "Long-term medical conditions",
-  medications: "Regular medication use",
-  allergies: "Known allergies",
-  priorAdmissions: "Previous hospital admissions",
-};
-const historyKeys = Object.keys(historyFields) as (keyof Profile["medicalHistory"])[];
-const stamp = (value: string) => new Date(value).toLocaleString();
-
 function Sources({ question }: { question: IntakeQuestion }) {
   const refs = question.origins.flatMap(o => o.references);
   return (
@@ -127,19 +118,44 @@ function Interview({ initial }: { initial: Intake }) {
   const [error, setError] = useState("");
   const panel = useRef<HTMLHeadingElement>(null);
   const { profile, questions, observations } = record;
-  const pending = questions.filter(q => observations[q.id] === "not_assessed");
-  const current = questions.find(q => q.id === selected) ?? pending[0];
+  const [summary, setSummary] = useState<IntakeReview>();
+  const pending = record.selection.pendingIds;
+  const current = questions.find(q => q.id === (selected ?? record.selection.observationId));
   const reviewing = review || !current;
 
   useEffect(() => {
     panel.current?.focus({ preventScroll: true });
-  }, [current?.id, reviewing]);
+  }, [current?.id, reviewing, summary]);
+
+  async function changeFocus(focus: Focus) {
+    setBusy(true);
+    setError("");
+    try {
+      setRecord(await api.intake(record.intakeId, focus));
+      setReview(false);
+    } catch (e) { setError(e instanceof Error ? e.message : "Could not update focus."); }
+    finally { setBusy(false); }
+  }
+
+  async function openSummary() {
+    setBusy(true);
+    setError("");
+    try {
+      const data = await api.review(record.intakeId);
+      if (data.revision !== record.revision || data.intakeId !== record.intakeId) {
+        throw new Error("This intake has changed in another session.");
+      }
+      setSummary(data);
+      window.scrollTo(0, 0);
+    } catch (e) { setError(e instanceof Error ? e.message : "Review unavailable."); }
+    finally { setBusy(false); }
+  }
 
   async function save(id: string, state: State) {
     setBusy(true);
     setError("");
     try {
-      const next = await api.observe(record.intakeId, record.revision, id, state);
+      const next = await api.observe(record.intakeId, record.revision, id, state, record.selection.focus);
       setRecord(next);
       setReview(Boolean(selected));
       setSelected(undefined);
@@ -147,7 +163,19 @@ function Interview({ initial }: { initial: Intake }) {
     finally { setBusy(false); }
   }
 
+  if (summary) return <IntakeSummaryView record={record} review={summary} back={() => setSummary(undefined)} />;
+
   return <div className="space-y-5 text-sm">
+    <div className="flex flex-wrap items-end justify-between gap-3">
+      <label className="font-medium">Interview focus
+        <select className={field} value={record.selection.focus} disabled={busy || !!selected}
+          onChange={e => changeFocus(e.target.value as Focus)}>
+          <option value="all">All categories</option>
+          {Object.entries(categories).map(([key, label]) => <option key={key} value={key}>{label} first</option>)}
+        </select>
+      </label>
+      <button className={secondary} disabled={busy} onClick={openSummary}>Assessment review &amp; print</button>
+    </div>
     <section className={paper}>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className={heading + " min-w-0 break-words"}>{profile.displayName}</h2>
@@ -165,7 +193,7 @@ function Interview({ initial }: { initial: Intake }) {
     </section>
     <div className="flex flex-wrap items-center justify-between gap-3">
       <p role="status">{questions.length - pending.length} of {questions.length} recorded &middot; {pending.length} not yet assessed</p>
-      {reviewing && pending.length > 0 && <button className={primary} onClick={() => setReview(false)}>Continue interview</button>}
+      {reviewing && pending.length > 0 && <button className={primary} disabled={busy} onClick={() => setReview(false)}>Continue interview</button>}
       {!reviewing && <button className={secondary} disabled={busy} onClick={() => { setReview(true); setSelected(undefined); }}>Review observations</button>}
     </div>
     <progress className="block h-2 w-full accent-clinical-action" aria-label="Observations recorded" value={questions.length - pending.length} max={questions.length} />
@@ -175,6 +203,7 @@ function Interview({ initial }: { initial: Intake }) {
         <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-clinical-action">{categories[current.category]} &middot; {selected ? "Edit answer" : "Guided interview"}</p>
         <h2 className={heading} ref={panel} tabIndex={-1}>{current.prompt}</h2>
         <p className="mt-3 text-clinical-ink-secondary"><strong>Why we ask</strong> &middot; {current.rationale}</p>
+        <p className="mt-3 border-l-2 border-clinical-action pl-3"><strong>Why this question now</strong> &middot; {selected ? "Selected manually from observation review." : record.selection.reason}</p>
         <Sources question={current} />
         <p className="mt-6">Recorded answer &middot; {states[observations[current.id]!]}</p>
         <div className="mt-3 flex flex-wrap gap-3">
@@ -194,7 +223,7 @@ function Interview({ initial }: { initial: Intake }) {
           <section key={key} className="mt-6">
             <h3 className="border-b-2 border-clinical-action pb-2 text-lg font-semibold">{label}</h3>
             {questions.filter(q => q.category === key).map(q => (
-              <button key={q.id} className="flex min-h-12 w-full flex-wrap items-center justify-between gap-2 border-b border-clinical-rule py-3 text-left hover:bg-clinical-sheet"
+              <button disabled={busy} key={q.id} className="flex min-h-12 w-full flex-wrap items-center justify-between gap-2 border-b border-clinical-rule py-3 text-left hover:bg-clinical-sheet"
                 onClick={() => { setSelected(q.id); setReview(false); window.scrollTo(0, 0); }}>
                 <span className="max-w-xl">{q.prompt}</span>
                 <span className="font-semibold text-clinical-action">{states[observations[q.id]!]} &rsaquo;</span>

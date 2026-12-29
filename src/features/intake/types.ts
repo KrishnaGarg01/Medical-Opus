@@ -38,8 +38,36 @@ export interface IntakeSummary {
 }
 
 export interface Intake extends Questionnaire, Omit<IntakeSummary, "displayName"> {
+  selection: { focus: Focus; observationId: string | null; reason: string; pendingIds: string[] };
   profile: Profile;
   observations: Record<string, State>;
   createdAt: string;
   history: { revision: number; changes: Record<string, State>; recordedAt: string }[];
+}
+
+export type Focus = "all" | IntakeQuestion["category"];
+export type Citation = IntakeQuestion["origins"][number]["references"][number];
+
+export interface IntakeReview {
+  intakeId: string;
+  revision: number;
+  releaseId: string;
+  assessmentEnabled: false;
+  unavailableOrigins: number;
+  packs: {
+    conditionId: string;
+    label: string;
+    packVersion: string;
+    reviewStatus: string;
+    assessment: "not_assessed";
+    context: { explanation: string; reference: Citation }[];
+    observations: {
+      observationId: string;
+      findingId: string;
+      questionId: string;
+      label: string;
+      state: State;
+      references: Citation[];
+    }[];
+  }[];
 }

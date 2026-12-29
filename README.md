@@ -63,7 +63,12 @@ npm.cmd run dev -- --host 127.0.0.1 --port 5173 --strictPort
    Do not enter any real-world identifiers. The patient reference is generated on save.
 2. Record structured history and any known exposures. Confirm the profile is invented.
    Registration is fixed once saved. Create another intake to change profile details.
-3. The interview uses 51 observation fields linked to 79 source questions.
+3. Choose an interview focus to put a category first for this session. With all
+   categories selected, candidate warning signs start the default order. Related
+   wording can move a separate question earlier after a Yes. A change of answer
+   recomputes the next prompt without removing other observations. The backend
+   explains the selection separately from the question rationale.
+   The interview uses 51 observation fields linked to 79 source questions.
    Explicit equivalence groups share answers. Distinct qualifiers such as persistent
    vomiting or breathlessness at rest remain separate. No answer fills other fields.
 4. Select Yes, No or Unknown to save and advance. **Review observations** lists
@@ -72,6 +77,11 @@ npm.cmd run dev -- --host 127.0.0.1 --port 5173 --strictPort
 5. Open **Intake revision history** to inspect changes. Use **Patient intake** to
    reopen a saved record. Completing collection only opens the review. Even a
    candidate warning sign produces no triage, alert, score or clinical conclusion.
+
+6. **Assessment review & print** shows the profile, observations, pack-specific
+   sources and audit trail. Select a condition to inspect its references. Printing
+   includes all eight packs regardless of selection. Mapping records provenance
+   only. Every condition stays clinically unassessed.
 
 ### Fictional reasoning demonstration
 
@@ -135,6 +145,7 @@ npm.cmd run dev -- --host 127.0.0.1 --port 5173 --strictPort
 | GET | `/api/intakes` | Saved educational intakes |
 | POST | `/api/intakes` | Register a fictional profile and initial exposures |
 | GET | `/api/intakes/{id}` | Profile, questionnaire, observations and revision history |
+| GET | `/api/intakes/{id}/review` | Read-only, revision-specific pack mappings and original sources |
 | POST | `/api/intakes/{id}/observations` | Save, correct or clear a revision-checked answer |
 | GET | `/api/health` | Synthetic mode, database and engine metadata |
 | GET | `/api/catalogue` | Condition names and review status |
@@ -144,6 +155,11 @@ npm.cmd run dev -- --host 127.0.0.1 --port 5173 --strictPort
 | GET | `/api/encounters/{encounter_id}` | Current persisted snapshot |
 | POST | `/api/encounters/{encounter_id}/commands` | Submit a revision-checked command |
 | GET | `/api/encounters/{encounter_id}/history` | Command audit in revision order |
+
+The single-intake GET and observation POST accept an optional `focus` query
+parameter (`all`, `history`, `symptom` or `warning_sign`). It affects ordering only.
+Older intake mappings require matching release, question and finding identifiers.
+Unresolved origins are counted rather than attributed to another release.
 
 ## Verification
 

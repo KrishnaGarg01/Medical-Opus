@@ -8,6 +8,9 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from .knowledge import CLINICAL_RELEASE
+from .intake_review import (
+    Focus, Questionnaire, Record, Review, Selection, State, map_sources, pack_info, select_next,
+)
 
 # Explicit aliases only. Qualifiers such as sudden onset, persistence and severity
 # stay distinct. The first finding supplies the shared prompt.
@@ -33,7 +36,7 @@ CATEGORIES = ("history", "symptom", "warning_sign")
 def questionnaire():
     aliases = {fid: group[0] for group in GROUPS for fid in group}
     items = {}
-    for pack in CLINICAL_RELEASE.packs:
+    for order, pack in enumerate(CLINICAL_RELEASE.packs):
         sources = {s.sourceId: s for s in pack.sources}
         findings = {f.findingId: f for f in pack.findings}
         for question in pack.questions:
@@ -47,6 +50,7 @@ def questionnaire():
                 raise ValueError(f"Conflicting intake categories for {key}")
             item["origins"].append(dict(
                 questionId=question.questionId, findingId=finding.findingId,
+                pack=pack_info(pack, order).model_dump(mode="json"), findingLabel=finding.label,
                 references=[dict(sourceId=r.sourceId, title=sources[r.sourceId].title,
                                  publisher=sources[r.sourceId].publisher,
                                  url=str(sources[r.sourceId].url), locator=r.locator)
@@ -57,7 +61,7 @@ def questionnaire():
 
 QUESTIONS = questionnaire()
 EXPOSURES = {q["id"] for q in QUESTIONS if q["category"] == "history"}
-State = Literal["present", "absent", "unknown", "not_assessed"]
+
 
 
 class Input(BaseModel):
@@ -71,14 +75,13 @@ class MedicalHistory(Input):
     priorAdmissions: State
 
 
-class Registration(Input):
+class Profile(Input):
     displayName: Annotated[str, Field(min_length=1, max_length=60, pattern=r"^[\p{L}\p{M} .'-]+$")]
     age: Annotated[int, Field(ge=18, le=130)]
     sex: Literal["female", "male", "other", "not_recorded"]
     complaint: Annotated[str, Field(min_length=1, max_length=160, pattern=r"^[\p{L}\p{M} .,()'/-]+$")]
     feverDays: Annotated[int, Field(ge=0, le=999)] | None
     medicalHistory: MedicalHistory
-    exposures: dict[str, State]
     fictional: bool
 
     @field_validator("displayName", "complaint")
@@ -95,12 +98,29 @@ class Registration(Input):
             raise ValueError("Fictional data confirmation required")
         return value
 
+
+class Registration(Profile):
+    exposures: dict[str, State]
+
     @field_validator("exposures")
     @classmethod
     def check_ids(cls, values):
         if values.keys() - EXPOSURES:
             raise ValueError("Unknown exposure")
         return values
+
+
+class IntakeRecord(Record):
+    profile: Profile
+
+
+class IntakeResponse(IntakeRecord):
+    selection: Selection
+
+
+def guided(data, focus: Focus) -> IntakeResponse:
+    record = IntakeRecord.model_validate(data)
+    return IntakeResponse(**data, selection=select_next(record, focus))
 
 
 class Answer(Input):
@@ -146,7 +166,7 @@ def snapshot(db, eid):
 def intake_router(repo):
     router = APIRouter(prefix="/api/intakes", tags=["Educational intake"])
 
-    @router.get("/questions")
+    @router.get("/questions", response_model=Questionnaire)
     def questions():
         return dict(releaseId=CLINICAL_RELEASE.knowledgeReleaseId, assessmentEnabled=False,
                     questions=QUESTIONS)
@@ -165,7 +185,7 @@ def intake_router(repo):
                          revision=r["revision"], updatedAt=r["recorded_at"]) for r in rows]
 
     @router.post("", status_code=201)
-    def create(data: Registration):
+    def create(data: Registration) -> IntakeResponse:
         eid = "INT-" + uuid4().hex
         ref = "EDU-" + uuid4().hex[:12].upper()
         stamp = datetime.now(timezone.utc).isoformat()
@@ -175,15 +195,20 @@ def intake_router(repo):
                         CLINICAL_RELEASE.knowledgeReleaseId, json.dumps(QUESTIONS), stamp))
             db.execute("INSERT INTO intake_revision VALUES (?,1,?,?)",
                        (eid, json.dumps(data.exposures), stamp))
-            return snapshot(db, eid)
+            return guided(snapshot(db, eid), "all")
 
     @router.get("/{eid}")
-    def current(eid: str):
+    def current(eid: str, focus: Focus = "all") -> IntakeResponse:
         with repo.connection() as db:
-            return snapshot(db, eid)
+            return guided(snapshot(db, eid), focus)
+
+    @router.get("/{eid}/review")
+    def review(eid: str) -> Review:
+        with repo.connection() as db:
+            return map_sources(IntakeRecord.model_validate(snapshot(db, eid)))
 
     @router.post("/{eid}/observations")
-    def record(eid: str, answer: Answer):
+    def record(eid: str, answer: Answer, focus: Focus = "all") -> IntakeResponse:
         with repo.connection() as db:
             db.execute("BEGIN IMMEDIATE")
             intake = snapshot(db, eid)
@@ -192,10 +217,10 @@ def intake_router(repo):
             if answer.observationId not in intake["observations"]:
                 raise HTTPException(422, "Unknown intake observation.")
             if intake["observations"][answer.observationId] == answer.state:
-                return intake
+                return guided(intake, focus)
             db.execute("INSERT INTO intake_revision VALUES (?,?,?,?)",
                        (eid, intake["revision"] + 1, json.dumps({answer.observationId: answer.state}),
                         datetime.now(timezone.utc).isoformat()))
-            return snapshot(db, eid)
+            return guided(snapshot(db, eid), focus)
 
     return router
