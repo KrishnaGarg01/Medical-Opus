@@ -1,0 +1,158 @@
+"""Authoring schema only. No clinical execution or release authorization."""
+from pathlib import Path
+from typing import Annotated, Literal
+
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, HttpUrl, model_validator
+
+Text = Annotated[str, Field(min_length=1)]
+Id = Annotated[str, Field(pattern=r"^[a-z][a-z0-9_-]*$")]
+Version = Annotated[str, Field(pattern=r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$")]
+Check = Literal["source_check", "clinical_review", "independent_validation"]
+
+
+def unique(values, kind):
+    seen = set()
+    for value in values:
+        if value in seen:
+            raise ValueError(f"Duplicate {kind}: {value}")
+        seen.add(value)
+    return seen
+
+
+class Definition(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True, str_strip_whitespace=True)
+
+
+class Approval(Definition):
+    reviewerRef: Text
+    approvedAt: AwareDatetime
+
+
+class Reviewed(Definition):
+    reviewStatus: Literal["draft", "source_checked", "clinically_reviewed", "approved"]
+    approval: Approval | None
+
+    @model_validator(mode="after")
+    def check_approval(self):
+        if (self.reviewStatus == "approved") != (self.approval is not None):
+            raise ValueError("Only approved content must carry approval metadata")
+        return self
+
+
+class Validation(Definition):
+    requirements: list[Check]
+    reports: dict[Check, Text]
+
+    @model_validator(mode="after")
+    def check_requirements(self):
+        required = unique(self.requirements, "requirement")
+        if required != {"source_check", "clinical_review", "independent_validation"}:
+            raise ValueError("All three validation requirements are mandatory")
+        return self
+
+
+class Applicability(Definition):
+    population: Text
+    setting: Text
+    region: Text
+    exclusions: list[Text]
+
+
+class Finding(Definition):
+    findingId: Id
+    label: Text
+
+
+class Question(Definition):
+    questionId: Id
+    findingId: Id
+    purpose: Literal["scope", "danger_sign", "differential"]
+    prompt: Text
+    rationale: Text
+    skippable: bool
+
+
+class Source(Definition):
+    sourceId: Id
+    title: Text
+    publisher: Text
+    edition: Text
+    year: int | None
+    locator: Text
+    url: HttpUrl | None
+
+
+class Criterion(Definition):
+    findingId: Id
+    state: Literal["present", "absent"]
+
+
+class Rule(Reviewed):
+    ruleId: Id
+    ruleVersion: Version
+    applicability: Applicability
+    allOf: list[Criterion] = Field(min_length=1)
+    effect: Literal["supporting", "contradicting", "danger_sign"]
+    explanation: Text
+    sourceIds: list[Id] = Field(min_length=1)
+
+
+class Pack(Reviewed):
+    conditionId: Id
+    label: Text
+    packVersion: Version
+    validation: Validation
+    applicability: Applicability | None
+    findings: list[Finding]
+    questions: list[Question]
+    sources: list[Source]
+    rules: list[Rule]
+
+    @model_validator(mode="after")
+    def check_content(self):
+        findings = unique((f.findingId for f in self.findings), "finding")
+        sources = unique((s.sourceId for s in self.sources), "source")
+        unique((q.questionId for q in self.questions), "question")
+        unique((r.ruleId for r in self.rules), "rule")
+        for question in self.questions:
+            if question.findingId not in findings:
+                raise ValueError(f"Unknown finding for {question.questionId}")
+        for rule in self.rules:
+            inputs = unique((c.findingId for c in rule.allOf), "criterion")
+            refs = unique(rule.sourceIds, "source reference")
+            if not inputs <= findings or not refs <= sources:
+                raise ValueError(f"Unresolved finding or source for {rule.ruleId}")
+        required = {
+            "draft": set(),
+            "source_checked": {"source_check"},
+            "clinically_reviewed": {"source_check", "clinical_review"},
+            "approved": set(self.validation.requirements),
+        }
+        if not required[self.reviewStatus] <= self.validation.reports.keys():
+            raise ValueError("Missing validation report references for review stage")
+        if self.reviewStatus != "draft" and (not self.applicability or not self.sources):
+            raise ValueError("Review requires scope and evidence")
+        if self.reviewStatus == "approved" and (
+            not self.rules or any(r.reviewStatus != "approved" for r in self.rules)
+        ):
+            raise ValueError("Approved packs require exclusively approved rules")
+        return self
+
+
+class Release(Definition):
+    schemaVersion: Literal["1"]
+    moduleId: Id
+    knowledgeReleaseId: Annotated[str, Field(pattern=r"^[a-z][a-z0-9_.-]*$")]
+    packs: list[Pack] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def check_catalogue(self):
+        unique((p.conditionId for p in self.packs), "condition")
+        return self
+
+    def catalogue(self):
+        return [{"conditionId": p.conditionId, "label": p.label} for p in self.packs]
+
+
+def load_release(path: Path = Path(__file__).resolve().parents[1] / "knowledge" / "adult-fever.json"):
+    return Release.model_validate_json(path.read_bytes())

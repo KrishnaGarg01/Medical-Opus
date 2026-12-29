@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from .database import Repository
 from .engine import CommandRejected
-from .knowledge import CATALOGUE, RELEASE_ID, ENGINE_VERSION
+from .knowledge import CLINICAL_RELEASE, RELEASE_ID, ENGINE_VERSION
 from .schemas import Command, CreateEncounter
 
 def create_app(db_path=None):
@@ -29,7 +29,9 @@ def create_app(db_path=None):
                 "knowledgeReleaseId": RELEASE_ID, "engineVersion": ENGINE_VERSION}
     @app.get("/api/catalogue")
     def catalogue():
-        return [{**c, "reviewStatus": "draft", "implementationStatus": "planned"} for c in CATALOGUE]
+        return [{"conditionId": p.conditionId, "label": p.label,
+                 "reviewStatus": p.reviewStatus, "implementationStatus": "planned"}
+                for p in CLINICAL_RELEASE.packs]
     @app.get("/api/encounters")
     def encounters():
         return repo.list()

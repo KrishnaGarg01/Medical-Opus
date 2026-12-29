@@ -1,0 +1,167 @@
+{
+  "schemaVersion": "1",
+  "moduleId": "adult-acute-febrile-illness",
+  "knowledgeReleaseId": "adult-fever-0.1.0",
+  "packs": [
+    {
+      "conditionId": "dengue",
+      "label": "Dengue",
+      "packVersion": "0.1.0",
+      "reviewStatus": "draft",
+      "approval": null,
+      "validation": {
+        "requirements": [
+          "source_check",
+          "clinical_review",
+          "independent_validation"
+        ],
+        "reports": {}
+      },
+      "applicability": null,
+      "findings": [],
+      "questions": [],
+      "sources": [],
+      "rules": []
+    },
+    {
+      "conditionId": "malaria",
+      "label": "Malaria",
+      "packVersion": "0.1.0",
+      "reviewStatus": "draft",
+      "approval": null,
+      "validation": {
+        "requirements": [
+          "source_check",
+          "clinical_review",
+          "independent_validation"
+        ],
+        "reports": {}
+      },
+      "applicability": null,
+      "findings": [],
+      "questions": [],
+      "sources": [],
+      "rules": []
+    },
+    {
+      "conditionId": "scrub-typhus",
+      "label": "Scrub typhus",
+      "packVersion": "0.1.0",
+      "reviewStatus": "draft",
+      "approval": null,
+      "validation": {
+        "requirements": [
+          "source_check",
+          "clinical_review",
+          "independent_validation"
+        ],
+        "reports": {}
+      },
+      "applicability": null,
+      "findings": [],
+      "questions": [],
+      "sources": [],
+      "rules": []
+    },
+    {
+      "conditionId": "enteric-fever",
+      "label": "Enteric fever (Typhi and Paratyphi)",
+      "packVersion": "0.1.0",
+      "reviewStatus": "draft",
+      "approval": null,
+      "validation": {
+        "requirements": [
+          "source_check",
+          "clinical_review",
+          "independent_validation"
+        ],
+        "reports": {}
+      },
+      "applicability": null,
+      "findings": [],
+      "questions": [],
+      "sources": [],
+      "rules": []
+    },
+    {
+      "conditionId": "leptospirosis",
+      "label": "Leptospirosis",
+      "packVersion": "0.1.0",
+      "reviewStatus": "draft",
+      "approval": null,
+      "validation": {
+        "requirements": [
+          "source_check",
+          "clinical_review",
+          "independent_validation"
+        ],
+        "reports": {}
+      },
+      "applicability": null,
+      "findings": [],
+      "questions": [],
+      "sources": [],
+      "rules": []
+    },
+    {
+      "conditionId": "chikungunya",
+      "label": "Chikungunya",
+      "packVersion": "0.1.0",
+      "reviewStatus": "draft",
+      "approval": null,
+      "validation": {
+        "requirements": [
+          "source_check",
+          "clinical_review",
+          "independent_validation"
+        ],
+        "reports": {}
+      },
+      "applicability": null,
+      "findings": [],
+      "questions": [],
+      "sources": [],
+      "rules": []
+    },
+    {
+      "conditionId": "influenza",
+      "label": "Influenza",
+      "packVersion": "0.1.0",
+      "reviewStatus": "draft",
+      "approval": null,
+      "validation": {
+        "requirements": [
+          "source_check",
+          "clinical_review",
+          "independent_validation"
+        ],
+        "reports": {}
+      },
+      "applicability": null,
+      "findings": [],
+      "questions": [],
+      "sources": [],
+      "rules": []
+    },
+    {
+      "conditionId": "covid-19",
+      "label": "COVID-19",
+      "packVersion": "0.1.0",
+      "reviewStatus": "draft",
+      "approval": null,
+      "validation": {
+        "requirements": [
+          "source_check",
+          "clinical_review",
+          "independent_validation"
+        ],
+        "reports": {}
+      },
+      "applicability": null,
+      "findings": [],
+      "questions": [],
+      "sources": [],
+      "rules": []
+    }
+  ]
+}
