@@ -1,0 +1,50 @@
+"""Medical Opus local-only synthetic API."""
+from contextlib import asynccontextmanager
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from .database import Repository
+from .engine import CommandRejected
+from .knowledge import CATALOGUE, RELEASE_ID, ENGINE_VERSION
+from .schemas import Command, CreateEncounter
+
+def create_app(db_path=None):
+    repo = Repository(db_path)
+    @asynccontextmanager
+    async def lifespan(app):
+        repo.initialize()
+        yield
+
+    app = FastAPI(title="Medical Opus — Synthetic Prototype", version="1.0.0",
+                  description="Educational synthetic encounters only. Not for clinical use.", lifespan=lifespan)
+    app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+                       allow_methods=["GET", "POST"], allow_headers=["Content-Type"])
+    @app.exception_handler(CommandRejected)
+    async def rejected(_, error):
+        return JSONResponse(status_code=error.status, content={"detail": error.message})
+    @app.get("/api/health")
+    def health():
+        repo.list()
+        return {"status": "ok", "mode": "synthetic", "database": "sqlite",
+                "knowledgeReleaseId": RELEASE_ID, "engineVersion": ENGINE_VERSION}
+    @app.get("/api/catalogue")
+    def catalogue():
+        return [{**c, "reviewStatus": "draft", "implementationStatus": "planned"} for c in CATALOGUE]
+    @app.get("/api/encounters")
+    def encounters():
+        return repo.list()
+    @app.post("/api/encounters", status_code=201)
+    def create(request: CreateEncounter):
+        return repo.create(request.preset)
+    @app.get("/api/encounters/{encounter_id}")
+    def encounter(encounter_id: str):
+        return repo.current(encounter_id)
+    @app.get("/api/encounters/{encounter_id}/history")
+    def history(encounter_id: str):
+        return repo.history(encounter_id)
+    @app.post("/api/encounters/{encounter_id}/commands")
+    def command(encounter_id: str, request: Command):
+        return repo.command(encounter_id, request.model_dump())
+    return app
+
+app = create_app()

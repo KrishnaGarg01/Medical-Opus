@@ -5,10 +5,12 @@ import { CaseRecord } from "@/features/case-record/CaseRecord";
 import { PatientHeader } from "./PatientHeader";
 import { NextQuestion } from "@/features/interview/NextQuestion";
 import { DangerSignStrip } from "@/features/danger-signs/DangerSignStrip";
-import type { AssessmentSnapshot } from "@/contracts/assessment";
+import type { AssessmentSnapshot, EncounterCommand } from "@/contracts/assessment";
 
 interface EncounterWorkspaceProps {
   snapshot: AssessmentSnapshot;
+  onCommand?: (command: EncounterCommand) => Promise<void>;
+  commandBusy?: boolean;
 }
 
 interface WorkspaceColumnProps {
@@ -44,6 +46,8 @@ function WorkspaceColumn({
 
 export function EncounterWorkspace({
   snapshot,
+  onCommand,
+  commandBusy,
 }: EncounterWorkspaceProps) {
   const {
   patient,
@@ -129,7 +133,7 @@ export function EncounterWorkspace({
           id="current-question"
           title="Current question"
         >
-          <NextQuestion snapshot={snapshot} />
+          <NextQuestion snapshot={snapshot} onCommand={onCommand} commandBusy={commandBusy} />
         </WorkspaceColumn>
 
         <WorkspaceColumn

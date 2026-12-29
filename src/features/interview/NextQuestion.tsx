@@ -8,6 +8,8 @@ import type {
 
 interface NextQuestionProps {
   snapshot: AssessmentSnapshot;
+  onCommand?: (command: EncounterCommand) => Promise<void>;
+  commandBusy?: boolean;
 }
 
 type AnswerCommand = Extract<
@@ -35,9 +37,13 @@ const interviewStateLabels = {
 function QuestionForm({
   snapshot,
   question,
+  onCommand,
+  commandBusy,
 }: {
   snapshot: AssessmentSnapshot;
   question: InterviewQuestion;
+  onCommand?: (command: EncounterCommand) => Promise<void>;
+  commandBusy?: boolean;
 }) {
   const [answer, setAnswer] =
     useState<QuestionAnswer | null>(null);
@@ -73,7 +79,7 @@ function QuestionForm({
     }`;
 
   function previewAnswer(value: QuestionAnswer) {
-    if (value.type === "skip" && !question.skippable) {
+    if (commandBusy || (value.type === "skip" && !question.skippable)) {
       return;
     }
 
@@ -85,7 +91,11 @@ function QuestionForm({
       answer: value,
     };
 
-    setPreview(command);
+    if (onCommand) {
+      void onCommand(command);
+    } else {
+      setPreview(command);
+    }
   }
 
   return (
@@ -127,6 +137,7 @@ function QuestionForm({
       {/* Answer controls */}
       <fieldset
         aria-labelledby="current-question-prompt"
+        disabled={commandBusy}
         className="min-w-0 space-y-3"
       >
         <legend className="sr-only">
@@ -245,6 +256,7 @@ function QuestionForm({
         {question.skippable && (
           <button
             type="button"
+            disabled={commandBusy}
             onClick={() => {
               setAnswer(null);
               setNumericInput("");
@@ -258,10 +270,10 @@ function QuestionForm({
 
         <button
           type="submit"
-          disabled={!selectedAnswer}
+          disabled={!selectedAnswer || commandBusy}
           className="ml-auto min-h-12 rounded-sm bg-clinical-action px-5 py-3 text-sm font-medium text-white hover:bg-clinical-action-hover disabled:cursor-not-allowed disabled:opacity-50"
         >
-          Preview answer
+          {commandBusy ? "Saving…" : onCommand ? "Record answer" : "Preview answer"}
         </button>
       </div>
 
@@ -302,9 +314,9 @@ function QuestionForm({
       )}
 
       <p className="border-t border-clinical-rule pt-4 text-xs leading-relaxed text-clinical-ink-muted">
-        Prototype mode. Answers are not saved to a
-        clinical engine. Question selection and clinical
-        reasoning require a connected backend.
+        {onCommand
+          ? "Connected synthetic demonstration. Answers are saved to the local database and evaluated using fictional rules only."
+          : "Prototype mode. Answers are not saved to a clinical engine. Question selection and clinical reasoning require a connected backend."}
       </p>
     </form>
   );
@@ -312,6 +324,8 @@ function QuestionForm({
 
 export function NextQuestion({
   snapshot,
+  onCommand,
+  commandBusy,
 }: NextQuestionProps) {
   const { interview, differentialGate } = snapshot;
 
@@ -377,6 +391,8 @@ export function NextQuestion({
         key={`${snapshot.encounterId}:${snapshot.revision}:${question.questionId}`}
         snapshot={snapshot}
         question={question}
+        onCommand={onCommand}
+        commandBusy={commandBusy}
       />
     </div>
   );

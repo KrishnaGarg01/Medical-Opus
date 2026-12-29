@@ -1,5 +1,6 @@
 
 import { useState } from "react";
+import { LiveEncounter } from "@/features/encounter/LiveEncounter";
 
 import type { AssessmentSnapshot } from "@/contracts/assessment";
 
@@ -173,7 +174,7 @@ const scenarios = scenarioGroups.flatMap(
   (group) => group.scenarios,
 );
 
-function App() {
+function FixtureApp() {
   const [scenarioId, setScenarioId] =
     useState("not-screened");
 
@@ -243,6 +244,24 @@ function App() {
         key={activeScenario.id}
         snapshot={activeScenario.snapshot}
       />
+    </div>
+  );
+}
+
+function App() {
+  const [mode, setMode] = useState<"connected" | "fixtures">("connected");
+  const modeClass = (selected: boolean) =>
+    `min-h-10 rounded-sm px-4 py-2 text-sm font-medium ${selected
+      ? "bg-clinical-action text-white"
+      : "border border-clinical-control bg-clinical-paper text-clinical-ink"}`;
+  return (
+    <div>
+      <nav aria-label="Prototype mode" className="flex flex-wrap items-center gap-2 border-b border-clinical-rule bg-clinical-sunken px-5 py-2">
+        <button type="button" aria-pressed={mode === "connected"} className={modeClass(mode === "connected")} onClick={() => setMode("connected")}>Connected demo</button>
+        <button type="button" aria-pressed={mode === "fixtures"} className={modeClass(mode === "fixtures")} onClick={() => setMode("fixtures")}>UI test scenarios (20)</button>
+        <span className="ml-auto text-xs text-clinical-ink-secondary">Synthetic data only · Not for clinical use</span>
+      </nav>
+      {mode === "connected" ? <LiveEncounter /> : <FixtureApp />}
     </div>
   );
 }
